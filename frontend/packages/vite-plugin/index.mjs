@@ -20,6 +20,8 @@ export function wlsPlugin({ host = 'http://localhost:5080', port = 5173, outDir 
           }))
         }
         return {
+          // A WLS plugin is an ESM library, not a standalone HTML application.
+          appType: 'custom',
           base: './',
           optimizeDeps: { noDiscovery: true, include: [], exclude: shared },
           server: { host: 'localhost', port, strictPort: true, origin: 'http://localhost:' + port, cors: { origin: new URL(host).origin } },

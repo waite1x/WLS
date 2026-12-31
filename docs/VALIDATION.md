@@ -15,3 +15,12 @@
 - C# DevHost 编译及 Controller 调用已验证；未在 Visual Studio / Rider 中实际交互式命中断点。
 - GitHub Actions 工作流已提供，但远端执行结果以实际 Actions 记录为准。
 - Demo 使用内存数据和可信插件；生产所需认证、持久化、签名、复杂依赖隔离尚未实施。
+
+## 纯 Vue 插件模式回归
+
+删除订单 Web 项目的 `index.html`，共享 Vite 配置改为 `appType: custom` 后再次验证：
+
+- `npm run check`、`npm run build:plugin`、`npm run build` 均通过。
+- 插件 dist 只包含 ESM、CSS、源码映射，无 HTML。
+- `npm run smoke` 通过：生产宿主、DLL 插件及 REST API。
+- `npm run smoke:browser` 通过：生产订单流程；开发 Vite 的 `/`、`/index.html`、`/plugins/orders/list` 均返回 404，`/@vite/client` 和 `/src/index.ts` 可访问；宿主内 HMR 后搜索输入状态保持。

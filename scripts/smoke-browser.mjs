@@ -58,6 +58,12 @@ try {
   await waitFor('http://localhost:5080/api/wls/runtime',dev)
   const vite=start(process.execPath,[resolve('node_modules/vite/bin/vite.js'),'--config','vite.config.mjs'],{cwd:'samples/Orders/Web',env:{...process.env,WLS_HOST:'http://localhost:5080'}})
   await waitFor('http://localhost:5173/@vite/client',vite)
+  for(const path of ['/', '/index.html', '/plugins/orders/list']) {
+    const response=await fetch('http://localhost:5173'+path,{headers:{Accept:'text/html'}})
+    assert.equal(response.status,404,'Plugin server must not serve a standalone HTML page: '+path)
+  }
+  assert((await fetch('http://localhost:5173/src/index.ts')).ok)
+  console.log('PASS: plugin Vite server exposes ESM/HMR only, no HTML entry or SPA fallback')
   const devPage=await browser.newPage()
   devPage.on('pageerror',e=>{errors.push(String(e));console.error('pageerror:',e)})
   devPage.on('console',m=>{if(m.type()==='error')console.error('dev browser:',m.text())})

@@ -71,7 +71,7 @@ npm run dev:plugin
 - 浏览器仍从 ASP.NET 取得 Vue、Element Plus、SDK、Pinia 和 Router；不需要运行宿主源码 Vite Server。
 - 可选：VS Code 打开 WLS 文件夹，F5 选择 Order Backend DevHost（需 C# 调试扩展）。
 
-前端 Vite 页面 <http://localhost:5173/> 提供跳转提示，业务本身在真实 WLS 宿主中调试，而非创建第二个 Vue App。
+插件没有 `index.html`、`main.ts` 或独立的 Vue App。Vite 仅提供 ESM 源码转换及 HMR（`appType: custom`），不提供 HTML 页面和 SPA fallback。不要访问 5173 的网页入口；始终通过 5080 的 WLS 宿主调试。
 
 ## 目录
 

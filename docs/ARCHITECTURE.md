@@ -167,6 +167,8 @@ sequenceDiagram
 
 Vite 配置从宿主 Runtime API 获取实际模块 URL，经 resolveId 将开发时 import 解析为宿主绝对 URL。必须同时关闭/约束依赖预构建，否则可能从本地 node_modules 加载第二份 Vue。Demo 使用 noDiscovery + ESM-only 依赖；额外 CommonJS 业务库需要针对优化器验证。只允许本地开发环境显式配置远程插件入口，不允许普通请求改变入口。
 
+插件是纯 ESM 扩展模块，无需独立 `index.html`、`main.ts`、`App.vue` 或 createApp。Vite 使用 `appType: custom`，不提供 HTML 页面或 SPA fallback；宿主负责唯一的 HTML、Vue App 和应用级状态。
+
 插件入口变化触发整页重载；SFC 组件和 CSS 使用 HMR。后端 dotnet watch 支持源码调试。两个服务器同时运行，浏览器仍访问 .NET 宿主地址。生产插件从 ASP.NET 加载，不再存在 Vite。
 
 ## 8. NuGet 版本、缓存与安全
