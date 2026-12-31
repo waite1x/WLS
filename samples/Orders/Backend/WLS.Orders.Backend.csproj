@@ -3,4 +3,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="WLS.Platform" Version="0.1.0" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(WlsPluginsDirectory)' == '' and '$(Configuration)' == 'Debug'">
+    <WlsPluginsDirectory>../../../templates/WLS.DemoHost/plugins</WlsPluginsDirectory>
+  </PropertyGroup>
+  <Import Project="../../../templates/WlsPlugin/scripts/Wls.Plugin.targets" />
 </Project>

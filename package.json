@@ -15,8 +15,8 @@
     "check": "vue-tsc --noEmit -p tsconfig.json",
     "smoke": "node scripts/smoke.mjs",
     "smoke:browser": "node scripts/smoke-browser.mjs",
-    "build:dev": "dotnet build samples/Orders/Backend/WLS.Orders.Backend.csproj -c Debug && dotnet build templates/WLS.DemoHost/WLS.DemoHost.csproj -c Debug -p:WlsUseSourcePlatform=true",
-    "dev:host": "npm run build:dev && dotnet run --no-build --project templates/WLS.DemoHost/WLS.DemoHost.csproj -- --Wls:DevelopmentConfig=../../eng/orders-development.json",
+    "build:dev": "dotnet build templates/WLS.DemoHost/WLS.DemoHost.csproj -c Debug",
+    "dev:host": "npm run build:dev && dotnet run --no-build --project templates/WLS.DemoHost/WLS.DemoHost.csproj",
     "build:templates": "dotnet pack eng/WLS.Templates.csproj -c Release -o artifacts/nuget",
     "smoke:templates": "node scripts/smoke-templates.mjs"
   },

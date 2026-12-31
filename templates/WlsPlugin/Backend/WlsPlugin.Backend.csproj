@@ -8,4 +8,5 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="WLS.Platform" Version="0.1.0" />
   </ItemGroup>
+  <Import Project="../scripts/Wls.Plugin.targets" />
 </Project>

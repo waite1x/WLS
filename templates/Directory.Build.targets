@@ -6,4 +6,8 @@
     <PackageReference Remove="WLS.Platform" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../src/WLS.Platform/WLS.Platform.csproj" />
   </ItemGroup>
+  <Target Name="BuildWlsOrdersPlugin" BeforeTargets="BeforeBuild"
+          Condition="'$(MSBuildProjectName)' == 'WLS.DemoHost' and '$(Configuration)' == 'Debug' and '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)../samples/Orders/Backend/WLS.Orders.Backend.csproj&quot; -c Debug" />
+  </Target>
 </Project>

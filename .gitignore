@@ -2,6 +2,7 @@ node_modules/
 **/bin/
 **/obj/
 artifacts/
+templates/WLS.DemoHost/plugins/
 src/WLS.Platform/wwwroot/
 **/dist/
 *.user

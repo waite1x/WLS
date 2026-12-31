@@ -60,7 +60,7 @@ try {
   const list = async () => (await fetch(base + '/api/wls/plugins')).json()
   assert.deepEqual((await list()).map(p => p.id), ['system'])
   await stop(children.at(-1))
-  run('npm', ['install', '--no-save', ...packages], join(plugin, 'Web'))
+  run('npm', ['install', '--no-save', '--prefer-offline', '--no-audit', ...packages], join(plugin, 'Web'))
   run('node', ['scripts/package.mjs'], plugin)
   mkdirSync(join(output, 'plugins'), { recursive: true })
   cpSync(join(plugin, 'artifacts/plugins/inventory'), join(output, 'plugins/inventory'), { recursive: true })
@@ -70,21 +70,14 @@ try {
   assert((await fetch(base + inventory.entry)).ok)
   assert.equal((await (await fetch(base + '/api/plugins/inventory')).json()).message, 'Acme.Inventory is running')
   await stop(children.at(-1))
-  run('dotnet', ['build', 'Backend/Acme.Inventory.Backend.csproj', '-c', 'Debug'], plugin)
+  run('dotnet', ['build', 'Backend/Acme.Inventory.Backend.csproj', '-c', 'Debug',
+    '-p:WlsPluginsDirectory=' + join(host, 'plugins')], plugin)
   run('dotnet', ['build', 'Acme.Host.csproj', '-c', 'Debug'], host)
   await start('dotnet', ['bin/Debug/net10.0/Acme.Host.dll', '--urls', base], host, runtime, {
-    ASPNETCORE_ENVIRONMENT: 'Development',
-    Wls__DevelopmentPlugins__0__Id: 'inventory',
-    Wls__DevelopmentPlugins__0__ServerAssembly: join(plugin, 'Backend/bin/Debug/net10.0/Acme.Inventory.Backend.dll'),
-    Wls__DevelopmentPlugins__0__Origin: 'http://localhost:5175'
-  })
-  await start(process.execPath, ['node_modules/vite/bin/vite.js'], join(plugin, 'Web'), 'http://localhost:5175/@vite/client', {
-    WLS_HOST: base,
-    WLS_PLUGIN_PORT: '5175'
+    ASPNETCORE_ENVIRONMENT: 'Development'
   })
   assert((await fetch(base + '/api/plugins/inventory')).ok)
-  assert.equal((await list()).find(p => p.id === 'inventory').entry, 'http://localhost:5175/src/index.ts')
-  assert.match(await (await fetch('http://localhost:5175/src/index.ts')).text(), /Acme\.Inventory/)
+  assert.equal((await list()).find(p => p.id === 'inventory').entry, '/plugin-assets/inventory/0.1.0/index.js')
   console.log('PASS: packed host and plugin generated outside the repository, development and production verified')
 } finally {
   for (const child of children.reverse()) await stop(child)

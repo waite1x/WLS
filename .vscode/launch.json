@@ -10,8 +10,7 @@
       "cwd": "${workspaceFolder}/templates/WLS.DemoHost",
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "ASPNETCORE_URLS": "http://localhost:5080",
-        "Wls__DevelopmentConfig": "${workspaceFolder}/eng/orders-development.json"
+        "ASPNETCORE_URLS": "http://localhost:5080"
       },
       "justMyCode": false,
       "requireExactSource": true,

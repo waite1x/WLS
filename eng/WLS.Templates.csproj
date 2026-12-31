@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../templates/**/*"
-          Exclude="../templates/Directory.Build.targets;../templates/**/bin/**;../templates/**/obj/**;../templates/**/node_modules/**;../templates/**/dist/**;../templates/**/artifacts/**"
+          Exclude="../templates/Directory.Build.targets;../templates/**/bin/**;../templates/**/obj/**;../templates/**/node_modules/**;../templates/**/dist/**;../templates/**/artifacts/**;../templates/**/plugins/**"
           Pack="true" PackagePath="content/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

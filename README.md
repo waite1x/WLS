@@ -46,69 +46,21 @@ dotnet WLS.DemoHost.dll --urls http://localhost:5080
 
 生产只需 ASP.NET Core 10 Runtime，无需 Node.js。订单数据为进程内存，重启恢复初始值。
 
-## 插件前后端本地联调（同一个应用启动项目）
+## 在同一个宿主中调试插件
 
-整个 Demo 只有 **WLS.DemoHost** 一个 ASP.NET 启动项目，既是业务应用，也是调试宿主。它不引用订单后端项目或 DLL，不需要单独 DevHost。内置系统信息模块和外部订单插件同时运行。仓库开发使用平台源码引用，发布验收使用平台 NuGet 引用。
+首次运行 `npm ci` 和 `npm run build:platform`，随后运行 `npm run dev:host`，或使用 IDE 调试 WLS.DemoHost。仓库内 Debug 构建通过 MSBuild 目标自动构建订单插件，插件项目输出到以下目录：
 
-先确保根目录运行过 `npm ci` 和 `npm run build:platform`，关闭生产演示服务（端口 5080）。
-
-终端 A：独立编译外部插件（Debug DLL + Portable PDB），再启动原应用：
-
-```bash
-npm run dev:host
+```text
+templates/WLS.DemoHost/plugins/orders/
+├── plugin.json
+├── server/
+│   ├── WLS.Orders.Backend.dll
+│   └── WLS.Orders.Backend.pdb
+└── web/
+    └── index.js
 ```
 
-该命令等价于：
-
-```bash
-dotnet build samples/Orders/Backend/WLS.Orders.Backend.csproj -c Debug
-dotnet run --project templates/WLS.DemoHost/WLS.DemoHost.csproj -- --Wls:DevelopmentConfig=../../eng/orders-development.json
-```
-
-终端 B：启动前端插件开发服务器：
-
-```bash
-npm run dev:plugin
-```
-
-打开 <http://localhost:5080/app/plugins/orders/list>，或 <http://localhost:5080/app/plugins/system/info> 查看内置模块。
-
-### 开发配置
-
-仓库样例由开发命令自动传入同样的配置。自行开发时，可在应用的 `appsettings.Development.json` 添加以下配置，相对路径基于宿主 ContentRoot。
-
-```json
-{
-  "Wls": {
-    "DevelopmentPlugins": [
-      {
-        "Id": "orders",
-        "Name": "订单管理",
-        "ServerAssembly": "../../samples/Orders/Backend/bin/Debug/net10.0/WLS.Orders.Backend.dll",
-        "Origin": "http://localhost:5173"
-      }
-    ]
-  }
-}
-```
-
-ServerAssembly 指定独立编译的 DLL；PDB 文件与 DLL 放在同一目录，宿主不复制它们，也不在 .csproj 添加 ProjectReference/Reference。Origin 指定 Vite 源码地址。两项可分别配置：只调试后端时省略 Origin，仍使用已部署前端；只调试前端时省略 ServerAssembly，仍使用已部署后端。同一 ID 的开发配置优先于安装目录相应部分，内置 system 模块始终保留。生产模式忽略开发配置。
-
-### C# 源码调试
-
-1. 在 Rider/Visual Studio 打开业务插件源文件和应用项目（仓库 WLS.slnx 包含两者，但无项目引用关系）。
-2. 独立构建订单后端 Debug，保留 DLL/PDB；在 OrdersController.Get/Create/Approve 设置断点。
-3. 使用 IDE Debug 启动 WLS.DemoHost（Development），或使用 IDE Attach 附加到正在运行的 WLS.DemoHost 进程。
-4. 若断点未绑定，在 Modules / Loaded Assemblies 检查实际 DLL 路径和符号加载；打开匹配源码、加载同目录 PDB，必要时关闭 Just My Code。开发日志输出已加载模块程序集路径。
-5. 修改 C# 后停止宿主、重新构建插件并重启原应用。无需重新打包 NuGet；本 Demo 不做独立 DLL 后端 Hot Reload。
-
-VS Code 可选择 F5 配置 “WLS DemoHost (external plugin Debug DLL)”（需 C# 调试扩展），预启动任务独立编译插件和应用。
-
-### Vue 源码调试
-
-修改 OrderList.vue、StatusCell.tsx、CSS，可在真实宿主页面热更新；入口 index.ts 变化会整页刷新重新注册。浏览器依旧从 ASP.NET 获取共享 Vue、Element Plus、SDK、Pinia 和 Router，不需要宿主前端源码。
-
-插件没有 `index.html`、`main.ts` 或独立的 Vue App。Vite 仅提供 ESM 源码转换及 HMR（`appType: custom`），不提供 HTML 页面和 SPA fallback。不要访问 5173 的网页入口；始终通过 5080 的 WLS 宿主调试。
+Host 通过清单加载插件，应用配置无需填写 DevelopmentPlugins。打开 <http://localhost:5080/app/plugins/orders/list>，在 OrdersController 中设置断点。VS Code 的 F5 配置会执行相同的 Debug 构建。后端修改后重新构建并重启宿主，前端修改后重新构建并刷新页面。前端资源由插件的 Vite 构建生成。
 
 ## 目录
 
@@ -162,7 +114,7 @@ npm run smoke:browser
 
 ## 发布和使用项目模板
 
-`templates/WLS.DemoHost` 同时是解决方案启动项目和 `wls-host` 的模板源码。模板目录外的 `templates/Directory.Build.targets` 在仓库内接入平台源码。完整生产构建显式选择 NuGet 引用，仓库外生成的项目默认引用同版本平台 NuGet。订单联调配置位于 `eng/orders-development.json`，由开发脚本或 VS Code 启动配置传入。
+`templates/WLS.DemoHost` 同时是解决方案启动项目和 `wls-host` 的模板源码。模板目录外的 `templates/Directory.Build.targets` 在仓库内接入平台源码。完整生产构建显式选择 NuGet 引用，仓库外生成的项目默认引用同版本平台 NuGet。订单插件通过仓库内的 Debug 构建目标自动构建。
 
 ```bash
 npm run build:platform
@@ -174,6 +126,21 @@ dotnet new wls-plugin -n Acme.Inventory -o /path/to/Acme.Inventory --pluginId in
 
 生成项目的 NuGet 源需能找到 `WLS.Platform`。本地可将仓库的 `artifacts/nuget` 添加到部署工作区的 NuGet.Config。前端从发布了 WLS SDK 的 npm 源执行 `npm install`。使用本地构建产物时，在生成插件的 Web 目录执行 `npm install --no-save /path/to/wls-sdk-0.1.0.tgz /path/to/wls-ui-0.1.0.tgz /path/to/wls-vite-plugin-0.1.0.tgz`，三个包位于 `artifacts/npm`。
 
-开发时单独 Debug 构建插件 Backend，在宿主 `appsettings.Development.json` 的 `Wls:DevelopmentPlugins` 填入插件 ID、Debug DLL 路径和 Vite Origin。在 Web 执行 `npm run dev`，从原宿主访问 `/app/plugins/inventory/home`。多个插件可通过环境变量 `WLS_PLUGIN_PORT` 分配端口。
+生成的插件项目支持将产物直接输出到宿主插件目录。在插件根目录执行：
+
+```bash
+dotnet build Backend/Acme.Inventory.Backend.csproj -c Debug -p:WlsPluginsDirectory=/absolute/path/Acme.Host/plugins
+```
+
+如果希望 F5 自动生成插件，可在应用项目加入 Debug 构建目标：
+
+```xml
+<Target Name="BuildInventoryPlugin" BeforeTargets="BeforeBuild"
+        Condition="'$(Configuration)' == 'Debug' and '$(DesignTimeBuild)' != 'true'">
+  <Exec Command="dotnet build &quot;../Acme.Inventory/Backend/Acme.Inventory.Backend.csproj&quot; -c Debug &quot;-p:WlsPluginsDirectory=$(MSBuildProjectDirectory)/plugins&quot;" />
+</Target>
+```
+
+先在 Web 安装 SDK 依赖，再启动宿主，访问 `/app/plugins/inventory/home`。宿主扫描生成的插件目录。
 
 生产时在生成的插件根目录执行 `node scripts/package.mjs`，复制整个 `artifacts/plugins/inventory` 到已发布宿主的 `plugins/` 中并重启应用。模板包、平台 NuGet 和 SDK 的示例版本是 0.1.0。仓库外生成验证使用 `npm run smoke:templates`，前置条件是已构建平台和模板包。
