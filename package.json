@@ -1,0 +1,35 @@
+{
+  "name": "wls-demo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "frontend/packages/*",
+    "samples/Orders/Web"
+  ],
+  "scripts": {
+    "build:platform": "node scripts/build-platform.mjs",
+    "build:plugin": "npm run build -w @wls/orders-plugin",
+    "build": "node scripts/build-all.mjs",
+    "dev:plugin": "npm run dev -w @wls/orders-plugin",
+    "check": "vue-tsc --noEmit -p tsconfig.json",
+    "smoke": "node scripts/smoke.mjs",
+    "smoke:browser": "node scripts/smoke-browser.mjs"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "2.3.2",
+    "element-plus": "2.14.10",
+    "pinia": "4.1.1",
+    "vue": "3.5.48",
+    "vue-router": "5.7.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "6.1.2",
+    "@vitejs/plugin-vue-jsx": "5.1.8",
+    "playwright": "^1.66.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vue-tsc": "3.4.5"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "@wls/vite-plugin", "version": "0.1.0", "type": "module",
+  "exports": {".":"./index.mjs"}, "files":["index.mjs"],
+  "peerDependencies":{"vite":"8.4.6","@vitejs/plugin-vue":"6.1.2","@vitejs/plugin-vue-jsx":"5.1.8"}
+}

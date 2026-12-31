@@ -1,0 +1,27 @@
+name: WLS demo
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm run smoke
+      - run: npx playwright install --with-deps chromium
+      - run: npm run smoke:browser
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wls-demo-publish
+          path: |
+            artifacts/publish
+            artifacts/nuget
+            artifacts/npm

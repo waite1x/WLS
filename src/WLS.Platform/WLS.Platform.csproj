@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <PackageId>WLS.Platform</PackageId>
+    <Description>WLS startup-time modular platform with a Vue shared runtime.</Description>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Volo.Abp.Core" Version="10.7.1" />
+  </ItemGroup>
+</Project>

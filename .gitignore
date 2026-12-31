@@ -1,0 +1,10 @@
+node_modules/
+**/bin/
+**/obj/
+artifacts/
+src/WLS.Platform/wwwroot/
+**/dist/
+*.user
+*.suo
+.idea/
+.env.local

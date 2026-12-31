@@ -1,0 +1,17 @@
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import vueJsx from '@vitejs/plugin-vue-jsx'
+import { resolve } from 'node:path'
+export default defineConfig({
+  plugins: [vue(), vueJsx()],
+  define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+  base: './',
+  build: {
+    lib: { entry: resolve('frontend/host/src/main.ts'), formats: ['es'], fileName: () => 'host.js', cssFileName: 'host' },
+    outDir: resolve('src/WLS.Platform/wwwroot/host'), emptyOutDir: true,
+    rolldownOptions: {
+      external: ['vue','vue-router','pinia','element-plus','@element-plus/icons-vue','@wls/sdk','@wls/ui'],
+      output: { chunkFileNames: 'chunks/[name]-[hash].js' }
+    }
+  }
+})
