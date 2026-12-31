@@ -14,7 +14,9 @@
     "dev:plugin": "npm run dev -w @wls/orders-plugin",
     "check": "vue-tsc --noEmit -p tsconfig.json",
     "smoke": "node scripts/smoke.mjs",
-    "smoke:browser": "node scripts/smoke-browser.mjs"
+    "smoke:browser": "node scripts/smoke-browser.mjs",
+    "build:dev": "dotnet build samples/Orders/Backend/WLS.Orders.Backend.csproj -c Debug && dotnet build samples/WLS.DemoHost/WLS.DemoHost.csproj -c Debug",
+    "dev:host": "npm run build:dev && dotnet run --no-build --project samples/WLS.DemoHost/WLS.DemoHost.csproj"
   },
   "dependencies": {
     "@element-plus/icons-vue": "2.3.2",

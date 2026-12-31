@@ -42,13 +42,13 @@ flowchart TB
 | 外部模块解析 | 浏览器 Import Map |
 | UI | Element Plus 全局注册 + 显式导入 |
 | SDK | @wls/sdk、@wls/ui、@wls/vite-plugin |
-| 开发调试 | DevHost + ProjectReference 后端，Vite 插件源码 |
+| 开发调试 | 同一应用启动项目 + 配置式 Debug DLL/PDB，Vite 插件源码 |
 | 发布 | 预编译静态资源与 DLL，不需要 Node.js |
 | 生命周期 | 服务器启动、页面启动；更新后重启 |
 
 ## 3. 工程与分发
 
-Platform 项目单独封装为 NuGet，包含 ASP.NET 集成和已经打包的公共 Runtime、宿主 JS/CSS。NuGet 恢复后 RCL 资产通过 `/_content/WLS.Platform/` 访问。npm SDK 包包含开发契约、可公开的 UI 实现及 Vite 配置辅助工具；不是宿主源码。
+Platform 项目单独封装为 NuGet，包含 ASP.NET 集成和已经打包的公共 Runtime、宿主 JS/CSS、内置 system 前端插件和 WlsSystemModule 后端模块。NuGet 恢复后 RCL 资产通过 `/_content/WLS.Platform/` 访问。npm SDK 包包含开发契约、可公开的 UI 实现及 Vite 配置辅助工具；不是宿主源码。
 
 订单插件包含以下部署结构：
 
@@ -91,12 +91,14 @@ public sealed class OrdersModule : AbpModule
 }
 ```
 
-订单插件 Controller 是正常的 ASP.NET ControllerBase。NuGet 只作为编译及运行时依赖；发布 DLL 可由 ABP PlugInSources.AddFolder 在启动时加载。不要求运行时卸载。
+订单插件 Controller 是正常的 ASP.NET ControllerBase。NuGet 只作为编译及运行时依赖；发布 DLL 由 ABP PlugInSources.AddFiles 按清单指定的程序集文件在启动时加载。不要求运行时卸载。
 
 ### 4.2 调试方案
 
-- 平台本身可以从 WLS.Platform 源项目调试；订单 DevHost 消费 NuGet，并用 ProjectReference 直接加载后端模块源码。
-- 生产宿主只引用 NuGet，插件 DLL 由启动时扫描发现。
+- 只有一个应用启动项目 WLS.DemoHost，其源代码和 csproj 只引用平台 NuGet；业务插件项目可以独立所在目录或解决方案中构建，无 ProjectReference/Reference。
+- Development 模式由应用的 appsettings.Development.json 指定 Wls:DevelopmentPlugins 中的 Id、ServerAssembly（Debug CLR 程序集的绝对路径或相对 ContentRoot 路径）、Origin（Vite 本地地址）。按插件 ID 覆盖相应的已安装后端或前端，两个字段也可独立使用。
+- ABP 按准确 DLL 文件路径发现模块；同目录可放匹配的 Portable PDB，IDE 启动应用或附加其 .NET 进程即可调试业务源码。开发日志包含实际程序集路径。修改 C# 后须重新构建插件、重启应用，不支持外部 DLL 的运行时替换与 Hot Reload。
+- Production 模式忽略 DevelopmentPlugins；根据插件 manifest 加载部署的 DLL/ESM。内置 system ID 保留，后端由 WlsPlatformModule 依赖 WlsSystemModule；前端从 NuGet 的 RCL system.js 以同一 SDK 协议注册。
 - 示例插件没有额外私有程序集依赖；实际依赖复杂时须实现严格的程序集路径解析、版本处理，必要时使用专门的 AssemblyLoadContext。不应同时将多份 ABP/Core/平台程序集放入插件目录。
 
 ### 4.3 API
@@ -104,7 +106,8 @@ public sealed class OrdersModule : AbpModule
 | API | 用途 |
 |---|---|
 | GET /api/wls/runtime | 当前 Runtime 版本、模式、Import Map |
-| GET /api/wls/plugins | 本次启动确定的前端插件清单 |
+| GET /api/wls/plugins | 本次启动确定的前端插件清单（内置 + 外部） |
+| GET /api/wls/system | NuGet 内置系统信息模块 |
 | GET /api/orders | 查询订单 |
 | POST /api/orders | 创建订单 |
 | POST /api/orders/{id}/approve | 审核订单 |
@@ -154,7 +157,7 @@ Vue SFC 可直接使用全局 Element Plus；复杂渲染场景采用 TSX。订�
 ```mermaid
 sequenceDiagram
   participant Browser
-  participant ASP as ASP.NET DevHost
+  participant ASP as ASP.NET DemoHost
   participant Vite
   Browser->>ASP: /app/ (HTML + Import Map)
   Browser->>ASP: shared Runtime ESM
@@ -169,7 +172,7 @@ Vite 配置从宿主 Runtime API 获取实际模块 URL，经 resolveId 将开�
 
 插件是纯 ESM 扩展模块，无需独立 `index.html`、`main.ts`、`App.vue` 或 createApp。Vite 使用 `appType: custom`，不提供 HTML 页面或 SPA fallback；宿主负责唯一的 HTML、Vue App 和应用级状态。
 
-插件入口变化触发整页重载；SFC 组件和 CSS 使用 HMR。后端 dotnet watch 支持源码调试。两个服务器同时运行，浏览器仍访问 .NET 宿主地址。生产插件从 ASP.NET 加载，不再存在 Vite。
+插件入口变化触发整页重载；SFC 组件和 CSS 使用 HMR。后端通过 Debug DLL/PDB 支持 IDE 源码调试，修改后重新编译并重启同一个应用。两个服务器同时运行，浏览器仍访问 .NET 宿主地址。生产插件从 ASP.NET 加载，不再存在 Vite。
 
 ## 8. NuGet 版本、缓存与安全
 
@@ -186,7 +189,7 @@ Vite 配置从宿主 Runtime API 获取实际模块 URL，经 resolveId 将开�
 - 插件 Vue 业务产物不携带重复 Vue / Element Plus。
 - 前端路由自动注册，URL 刷新可用，插件样式正确加载。
 - 订单新增、审核、刷新成功。
-- DevHost 路由可访问，项目引用可断点调试；Vite HMR 时宿主不重新编译。
+- 同一 DemoHost 动态加载外部 Debug DLL，PDB 在插件输出目录，内置插件与业务插件同时可用；Vite HMR 时宿主不重新编译。
 - 生产无需 Node.js；未安装插件时仍可运行宿主。
 - DLL 静态资源访问及缺失 JS 资源返回 404。
 

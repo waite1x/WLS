@@ -6,9 +6,6 @@
   <Folder Name="/samples/Orders/Backend/">
     <Project Path="samples/Orders/Backend/WLS.Orders.Backend.csproj" />
   </Folder>
-  <Folder Name="/samples/Orders/DevHost/">
-    <Project Path="samples/Orders/DevHost/WLS.Orders.DevHost.csproj" />
-  </Folder>
   <Folder Name="/src/">
     <Project Path="src/WLS.Platform/WLS.Platform.csproj" />
   </Folder>

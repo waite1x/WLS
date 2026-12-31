@@ -11,7 +11,7 @@ export function wlsPlugin({ host = 'http://localhost:5080', port = 5173, outDir 
         if (env.command === 'serve') {
           const resource = new URL('/api/wls/runtime', host)
           const response = await fetch(resource)
-          if (!response.ok) throw new Error('WLS runtime manifest unavailable; start DevHost first.')
+          if (!response.ok) throw new Error('WLS runtime manifest unavailable; start the WLS application first.')
           const data = await response.json()
           if (data.version !== '0.1.0' || data.mode !== 'development') throw new Error('Incompatible WLS development runtime')
           urls = Object.fromEntries(shared.map(name => {

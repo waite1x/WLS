@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-  <ItemGroup>
-    <PackageReference Include="WLS.Platform" Version="0.1.0" />
-    <ProjectReference Include="../Backend/WLS.Orders.Backend.csproj" />
-  </ItemGroup>
-</Project>

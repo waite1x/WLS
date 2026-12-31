@@ -1,1 +1,20 @@
-{"version":"0.2.0","configurations":[{"name":"Order Backend DevHost","type":"coreclr","request":"launch","preLaunchTask":"build-order-devhost","program":"${workspaceFolder}/samples/Orders/DevHost/bin/Debug/net10.0/WLS.Orders.DevHost.dll","cwd":"${workspaceFolder}/samples/Orders/DevHost","env":{"ASPNETCORE_ENVIRONMENT":"Development","ASPNETCORE_URLS":"http://localhost:5080"},"console":"integratedTerminal"}]}
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "WLS DemoHost (external plugin Debug DLL)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-wls-development",
+      "program": "${workspaceFolder}/samples/WLS.DemoHost/bin/Debug/net10.0/WLS.DemoHost.dll",
+      "cwd": "${workspaceFolder}/samples/WLS.DemoHost",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5080"
+      },
+      "justMyCode": false,
+      "requireExactSource": true,
+      "console": "integratedTerminal"
+    }
+  ]
+}

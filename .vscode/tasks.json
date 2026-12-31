@@ -1,1 +1,11 @@
-{"version":"2.0.0","tasks":[{"label":"build-order-devhost","type":"process","command":"dotnet","args":["build","${workspaceFolder}/samples/Orders/DevHost/WLS.Orders.DevHost.csproj"],"problemMatcher":"$msCompile"}]}
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-wls-development",
+      "type": "shell",
+      "command": "npm run build:dev",
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

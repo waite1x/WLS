@@ -7,7 +7,7 @@ export default defineConfig({
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   base: './',
   build: {
-    lib: { entry: resolve('frontend/host/src/main.ts'), formats: ['es'], fileName: () => 'host.js', cssFileName: 'host' },
+    lib: { entry: {host: resolve('frontend/host/src/main.ts'), system: resolve('frontend/host/src/builtin/system.ts')}, formats: ['es'], fileName: (_format, name) => name + '.js', cssFileName: 'host' },
     outDir: resolve('src/WLS.Platform/wwwroot/host'), emptyOutDir: true,
     rolldownOptions: {
       external: ['vue','vue-router','pinia','element-plus','@element-plus/icons-vue','@wls/sdk','@wls/ui'],

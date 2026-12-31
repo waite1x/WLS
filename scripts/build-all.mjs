@@ -5,6 +5,8 @@ const run=(cmd,args)=>{const p=spawnSync(cmd,args,{stdio:'inherit',shell:process
 run(process.execPath,['scripts/build-platform.mjs'])
 run('npm',['run','build:plugin'])
 run('dotnet',['build','samples/Orders/Backend/WLS.Orders.Backend.csproj','-c','Release','-o',resolve('artifacts/backend')])
+// Clean the generated publish directory so stale development configuration cannot remain.
+rmSync('artifacts/publish',{recursive:true,force:true})
 run('dotnet',['publish','samples/WLS.DemoHost/WLS.DemoHost.csproj','-c','Release','--self-contained','false','-o',resolve('artifacts/publish')])
 const destination='artifacts/publish/plugins/orders'
 rmSync(destination,{recursive:true,force:true})

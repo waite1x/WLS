@@ -1,1 +1,13 @@
-{"profiles":{"WLS.DemoHost":{"commandName":"Project","dotnetRunMessages":true,"launchBrowser":false,"applicationUrl":"http://localhost:5080","environmentVariables":{"ASPNETCORE_ENVIRONMENT":"Production"}}}}
+{
+  "profiles": {
+    "WLS.DemoHost": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

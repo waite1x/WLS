@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Volo.Abp;
 using Volo.Abp.Modularity;
 using Volo.Abp.Modularity.PlugIns;
@@ -13,21 +14,23 @@ namespace WLS.Platform;
 public static class WlsHosting
 {
     // ABP Core only: one ASP.NET service provider, explicit module lifecycle and MVC application parts.
-    public static async Task RunWlsAsync<TModule>(this WebApplicationBuilder builder, bool loadBackendPlugins = true)
+    public static async Task RunWlsAsync<TModule>(this WebApplicationBuilder builder)
         where TModule : AbpModule
     {
         var catalog = PluginCatalog.Discover(builder);
         using var abp = await AbpApplicationFactory.CreateAsync<TModule>(builder.Services, options =>
         {
-            if (loadBackendPlugins)
-                foreach (var path in catalog.ServerDirectories)
-                    options.PlugInSources.AddFolder(path);
+            // Load only the explicitly declared module assemblies, not copied platform dependencies.
+            options.PlugInSources.AddFiles(catalog.ServerAssemblies.ToArray());
         });
         var mvc = builder.Services.AddControllers();
         foreach (var assembly in abp.Modules.SelectMany(m => m.AllAssemblies).Distinct())
             mvc.AddApplicationPart(assembly);
 
         await using var app = builder.Build();
+        if (app.Environment.IsDevelopment())
+            foreach (var assembly in abp.Modules.SelectMany(m => m.AllAssemblies).Distinct())
+                app.Logger.LogInformation("Loaded WLS module assembly: {AssemblyPath}", assembly.Location);
         app.MapStaticAssets();
         foreach (var plugin in catalog.Installed.Where(p => p.WebDirectory != null))
         {

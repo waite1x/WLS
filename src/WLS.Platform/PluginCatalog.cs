@@ -12,13 +12,15 @@ public sealed record PluginManifest(string Id, string Name, string Version,
     string RuntimeVersion, ServerDefinition? Server, WebDefinition? Web);
 public sealed record PluginEntry(string Id, string Name, string Version,
     string RuntimeVersion, string Entry, string[] Styles, string? ViteClient);
-internal sealed record InstalledPlugin(PluginManifest Manifest, string Directory, string? WebDirectory, string? ServerDirectory);
+internal sealed record InstalledPlugin(PluginManifest Manifest, string Directory, string? WebDirectory, string? ServerAssembly);
 
 internal sealed class PluginCatalog
 {
     internal const string RuntimeVersion = "0.1.0";
     internal readonly List<InstalledPlugin> Installed = [];
     internal readonly List<PluginEntry> Development = [];
+    private readonly Dictionary<string, string> DevelopmentAssemblies = new(StringComparer.Ordinal);
+    private const string SystemPluginId = "system";
 
     internal static PluginCatalog Discover(WebApplicationBuilder builder)
     {
@@ -32,7 +34,7 @@ internal sealed class PluginCatalog
                 if (!File.Exists(file)) continue;
                 var manifest = JsonSerializer.Deserialize<PluginManifest>(File.ReadAllText(file), new JsonSerializerOptions(JsonSerializerDefaults.Web))
                     ?? throw new InvalidDataException($"Empty manifest: {file}");
-                ValidateId(manifest.Id);
+                ValidateExternalId(manifest.Id);
                 if (manifest.RuntimeVersion != RuntimeVersion)
                     throw new InvalidDataException($"Plugin {manifest.Id}: incompatible runtime {manifest.RuntimeVersion}");
                 if (catalog.Installed.Any(p => p.Manifest.Id == manifest.Id))
@@ -48,32 +50,55 @@ internal sealed class PluginCatalog
                 }
                 if (manifest.Server is not null)
                 {
-                    server = Path.Combine(dir, "server");
-                    ValidateFile(server, manifest.Server.Assembly);
+                    var serverDirectory = Path.Combine(dir, "server");
+                    ValidateFile(serverDirectory, manifest.Server.Assembly);
+                    server = ValidateAssembly(Path.Combine(serverDirectory, manifest.Server.Assembly));
                 }
                 catalog.Installed.Add(new(manifest, dir, web, server));
             }
         }
         if (builder.Environment.IsDevelopment())
         {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in builder.Configuration.GetSection("Wls:DevelopmentPlugins").GetChildren())
             {
                 var id = item["Id"] ?? throw new InvalidDataException("Dev plugin Id missing");
-                ValidateId(id);
-                var origin = new Uri(item["Origin"] ?? throw new InvalidDataException("Dev Origin missing"));
-                if (origin.Scheme != "http" || !origin.IsLoopback || origin.AbsolutePath != "/" ||
-                    origin.UserInfo.Length != 0 || origin.Query.Length != 0 || origin.Fragment.Length != 0)
-                    throw new InvalidDataException("Dev plugin must use a local HTTP origin.");
-                catalog.Development.Add(new(id, item["Name"] ?? id, "0.1.0", RuntimeVersion,
-                    new Uri(origin, "/src/index.ts").AbsoluteUri, [], new Uri(origin, "/@vite/client").AbsoluteUri));
+                ValidateExternalId(id);
+                if (!ids.Add(id)) throw new InvalidDataException($"Duplicate development plugin id: {id}");
+
+                // Trusted local configuration points directly at the plugin's independent Debug output.
+                var assembly = item["ServerAssembly"];
+                var webOrigin = item["Origin"];
+                if (string.IsNullOrWhiteSpace(assembly) && string.IsNullOrWhiteSpace(webOrigin))
+                    throw new InvalidDataException($"Dev plugin {id} must specify ServerAssembly or Origin.");
+                if (!string.IsNullOrWhiteSpace(assembly))
+                    catalog.DevelopmentAssemblies.Add(id, ValidateAssembly(
+                        Path.GetFullPath(assembly, builder.Environment.ContentRootPath)));
+
+                if (!string.IsNullOrWhiteSpace(webOrigin))
+                {
+                    var origin = new Uri(webOrigin);
+                    if (origin.Scheme != "http" || !origin.IsLoopback || origin.AbsolutePath != "/" ||
+                        origin.UserInfo.Length != 0 || origin.Query.Length != 0 || origin.Fragment.Length != 0)
+                        throw new InvalidDataException("Dev plugin must use a local HTTP origin.");
+                    catalog.Development.Add(new(id, item["Name"] ?? id, "0.1.0", RuntimeVersion,
+                        new Uri(origin, "/src/index.ts").AbsoluteUri, [], new Uri(origin, "/@vite/client").AbsoluteUri));
+                }
             }
-            if (catalog.Development.Select(p => p.Id).Distinct().Count() != catalog.Development.Count)
-                throw new InvalidDataException("Duplicate development plugin id");
         }
         return catalog;
     }
 
-    internal IEnumerable<string> ServerDirectories => Installed.Where(p => p.ServerDirectory != null).Select(p => p.ServerDirectory!);
+    internal IEnumerable<string> ServerAssemblies
+    {
+        get
+        {
+            var assemblies = Installed.Where(p => p.ServerAssembly != null)
+                .ToDictionary(p => p.Manifest.Id, p => p.ServerAssembly!, StringComparer.Ordinal);
+            foreach (var (id, file) in DevelopmentAssemblies) assemblies[id] = file;
+            return assemblies.Values.Distinct(StringComparer.Ordinal);
+        }
+    }
 
     internal PluginEntry[] GetEntries(string pathBase)
     {
@@ -85,13 +110,24 @@ internal sealed class PluginCatalog
                     p.Manifest.RuntimeVersion, prefix + p.Manifest.Web!.Entry,
                     (p.Manifest.Web.Styles ?? []).Select(s => prefix + s).ToArray(), null);
             }).ToDictionary(x => x.Id);
+        entries.Add(SystemPluginId, new(SystemPluginId, "系统信息", RuntimeVersion, RuntimeVersion,
+            $"{pathBase}/_content/WLS.Platform/host/system.js", [], null));
         foreach (var dev in Development) entries[dev.Id] = dev;
         return entries.Values.OrderBy(x => x.Id).ToArray();
     }
 
-    private static void ValidateId(string id)
+    private static void ValidateExternalId(string id)
     {
         if (!Regex.IsMatch(id, @"^[a-z][a-z0-9-]{0,63}$")) throw new InvalidDataException($"Invalid plugin id: {id}");
+        if (id == SystemPluginId) throw new InvalidDataException($"Reserved built-in plugin id: {id}");
+    }
+
+    private static string ValidateAssembly(string file)
+    {
+        if (!file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"Plugin assembly must be a DLL: {file}");
+        if (!File.Exists(file)) throw new FileNotFoundException("Plugin assembly missing; build the plugin first.", file);
+        return file;
     }
 
     private static void ValidateFile(string root, string relative)

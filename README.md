@@ -1,6 +1,6 @@
 # WLS — ASP.NET Core 10 + Vue 3 模块化平台 Demo
 
-WLS 演示 **NuGet 分发宿主、启动时加载 ABP 后端模块、共享 Vue 运行时的独立前端插件**。订单模块同时演示真实 REST API、插件路由/菜单/工作台扩展、共享 Pinia、Element Plus 和 Vue SFC + TSX。
+WLS 演示 **NuGet 分发宿主、启动时加载 ABP 后端模块、共享 Vue 运行时的独立前端插件**。平台内置系统信息插件随 NuGet 发布；外部订单模块同时演示真实 REST API、插件路由/菜单/工作台扩展、共享 Pinia、Element Plus 和 Vue SFC + TSX。
 
 > Demo 使用内存订单数据，没有生产认证、数据库、插件签名或不可信代码沙箱。仅加载可信模块；安装/更新后重启，不支持运行时热插拔。
 
@@ -24,7 +24,7 @@ npm run build
 构建过程：
 
 1. 构建 development / production 两套公共运行时。
-2. 构建 Vue 宿主，将 JS/CSS 放入 WLS.Platform RCL 的 wwwroot。
+2. 构建 Vue 宿主，将宿主、内置 system 插件 JS/CSS 放入 WLS.Platform RCL 的 wwwroot。
 3. 执行 dotnet pack 生成 `artifacts/nuget/WLS.Platform.0.1.0.nupkg`、npm SDK tarball。
 4. 独立构建订单后端 DLL 和订单 Vue ESM 插件。
 5. 从本地 NuGet 源发布纯宿主项目，复制订单插件到其 plugins 目录。
@@ -36,7 +36,7 @@ cd artifacts/publish
 dotnet WLS.DemoHost.dll --urls http://localhost:5080
 ```
 
-打开 <http://localhost:5080/app/>。工作台展示插件状态和订单小组件；左侧订单管理支持创建、查询和审核订单。
+打开 <http://localhost:5080/app/>。工作台展示内置系统信息与外部订单插件；左侧订单管理支持创建、查询和审核订单。
 
 确认宿主项目只引用 NuGet，不引用平台源项目或订单源项目：
 
@@ -46,30 +46,67 @@ dotnet WLS.DemoHost.dll --urls http://localhost:5080
 
 生产只需 ASP.NET Core 10 Runtime，无需 Node.js。订单数据为进程内存，重启恢复初始值。
 
-## 插件前后端本地联调
+## 插件前后端本地联调（同一个应用启动项目）
 
-先确保根目录运行过 `npm ci` 和 `npm run build:platform`，本地 NuGet 源已生成。关闭生产演示服务（端口 5080）。
+整个 Demo 只有 **WLS.DemoHost** 一个 ASP.NET 启动项目，既是业务应用，也是调试宿主。它不引用订单后端项目或 DLL，不需要单独 DevHost。内置系统信息模块来自 WLS.Platform NuGet，和外部订单插件同时运行。
 
-终端 A：启动专门用于订单插件开发的 ASP.NET DevHost：
+先确保根目录运行过 `npm ci` 和 `npm run build:platform`，关闭生产演示服务（端口 5080）。
+
+终端 A：独立编译外部插件（Debug DLL + Portable PDB），再启动原应用：
 
 ```bash
-dotnet watch --project samples/Orders/DevHost/WLS.Orders.DevHost.csproj run
+npm run dev:host
 ```
 
-终端 B：启动 Vite：
+该命令等价于：
+
+```bash
+dotnet build samples/Orders/Backend/WLS.Orders.Backend.csproj -c Debug
+dotnet run --project samples/WLS.DemoHost/WLS.DemoHost.csproj
+```
+
+终端 B：启动前端插件开发服务器：
 
 ```bash
 npm run dev:plugin
 ```
 
-打开 <http://localhost:5080/app/plugins/orders/list>。
+打开 <http://localhost:5080/app/plugins/orders/list>，或 <http://localhost:5080/app/plugins/system/info> 查看内置模块。
 
-- DevHost 引用 WLS.Platform **NuGet**，通过 ProjectReference 引用订单后端，便于 C# 源码调试。
-- 在 `samples/Orders/Backend/OrdersController.cs` 的 Get/Create/Approve 方法设置断点，使用 IDE 启动 DevHost 项目（端口 5080）。
-- 修改 `samples/Orders/Web/src/OrderList.vue` 的模板、CSS 或脚本，Vite 在宿主页面内热更新。
-- 修改 `StatusCell.tsx`，验证 Vue TSX；修改 `src/index.ts` 时整页刷新重新注册。
-- 浏览器仍从 ASP.NET 取得 Vue、Element Plus、SDK、Pinia 和 Router；不需要运行宿主源码 Vite Server。
-- 可选：VS Code 打开 WLS 文件夹，F5 选择 Order Backend DevHost（需 C# 调试扩展）。
+### 开发配置
+
+在现有应用的 `appsettings.Development.json` 中添加配置（相对路径基于宿主 ContentRoot）：
+
+```json
+{
+  "Wls": {
+    "DevelopmentPlugins": [
+      {
+        "Id": "orders",
+        "Name": "订单管理",
+        "ServerAssembly": "../Orders/Backend/bin/Debug/net10.0/WLS.Orders.Backend.dll",
+        "Origin": "http://localhost:5173"
+      }
+    ]
+  }
+}
+```
+
+ServerAssembly 指定独立编译的 DLL；PDB 文件与 DLL 放在同一目录，宿主不复制它们，也不在 .csproj 添加 ProjectReference/Reference。Origin 指定 Vite 源码地址。两项可分别配置：只调试后端时省略 Origin，仍使用已部署前端；只调试前端时省略 ServerAssembly，仍使用已部署后端。同一 ID 的开发配置优先于安装目录相应部分，内置 system 模块始终保留。生产模式忽略开发配置。
+
+### C# 源码调试
+
+1. 在 Rider/Visual Studio 打开业务插件源文件和应用项目（仓库 WLS.slnx 包含两者，但无项目引用关系）。
+2. 独立构建订单后端 Debug，保留 DLL/PDB；在 OrdersController.Get/Create/Approve 设置断点。
+3. 使用 IDE Debug 启动 WLS.DemoHost（Development），或使用 IDE Attach 附加到正在运行的 WLS.DemoHost 进程。
+4. 若断点未绑定，在 Modules / Loaded Assemblies 检查实际 DLL 路径和符号加载；打开匹配源码、加载同目录 PDB，必要时关闭 Just My Code。开发日志输出已加载模块程序集路径。
+5. 修改 C# 后停止宿主、重新构建插件并重启原应用。无需重新打包 NuGet；本 Demo 不做独立 DLL 后端 Hot Reload。
+
+VS Code 可选择 F5 配置 “WLS DemoHost (external plugin Debug DLL)”（需 C# 调试扩展），预启动任务独立编译插件和应用。
+
+### Vue 源码调试
+
+修改 OrderList.vue、StatusCell.tsx、CSS，可在真实宿主页面热更新；入口 index.ts 变化会整页刷新重新注册。浏览器依旧从 ASP.NET 获取共享 Vue、Element Plus、SDK、Pinia 和 Router，不需要宿主前端源码。
 
 插件没有 `index.html`、`main.ts` 或独立的 Vue App。Vite 仅提供 ESM 源码转换及 HMR（`appType: custom`），不提供 HTML 页面和 SPA fallback。不要访问 5173 的网页入口；始终通过 5080 的 WLS 宿主调试。
 
@@ -80,16 +117,15 @@ WLS/
 ├── src/WLS.Platform/           # ABP Core + 原生 MVC + NuGet/RCL
 ├── frontend/
 │   ├── runtime/                # 共享模块多入口构建
-│   ├── host/                   # Vue 宿主、扩展注册及布局
+│   ├── host/                   # Vue 宿主、扩展注册及内置 system 插件
 │   └── packages/
 │       ├── sdk/                # 插件 API / 注入服务
 │       ├── ui/                 # WlsPage 公共业务组件
 │       └── vite-plugin/        # 开发共享依赖重定向及 ESM 构建
 ├── samples/
-│   ├── WLS.DemoHost/           # 仅 NuGet 引用，启动时加载 DLL/ESM
+│   ├── WLS.DemoHost/           # 唯一启动项，仅 NuGet 引用，开发/生产复用
 │   └── Orders/
 │       ├── Backend/            # ABP Module + 原生 Controller
-│       ├── DevHost/            # 本地插件后端调试启动项目
 │       ├── Web/                # Vue 独立插件、开发服务器、TSX
 │       └── plugin.json
 ├── scripts/                    # 跨平台构建和测试
