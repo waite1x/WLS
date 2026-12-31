@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>WLS.Templates</PackageId>
+    <PackageType>Template</PackageType>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <Description>WLS application host and full-stack plugin templates.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../templates/**/*"
+          Exclude="../templates/Directory.Build.targets;../templates/**/bin/**;../templates/**/obj/**;../templates/**/node_modules/**;../templates/**/dist/**;../templates/**/artifacts/**"
+          Pack="true" PackagePath="content/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

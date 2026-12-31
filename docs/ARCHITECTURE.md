@@ -204,3 +204,9 @@ Vite 配置从宿主 Runtime API 获取实际模块 URL，经 resolveId 将开�
 - Vite Backend Integration: https://vite.dev/guide/backend-integration
 - Browser Import Map: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap
 - Element Plus Quick Start: https://element-plus.org/en-US/guide/quickstart
+
+## 11. 启动项目与插件模板
+
+WLS.Templates NuGet 内包含 wls-host 和 wls-plugin。templates/WLS.DemoHost 是解决方案里的实际启动项目，也是宿主模板的唯一源码目录。templates/Directory.Build.targets 只在仓库内将宿主引用切换到平台源码。生产发布使用 WlsUseSourcePlatform=false，模板生成的项目通过 PackageReference 取得 WLS.Platform。订单开发配置放在 eng/，从仓库启动配置传入，模板生成的空宿主可直接启动。
+
+wls-plugin 生成独立的 .NET 类库、Vue ESM 插件、插件清单和打包脚本。生产产物沿用 plugins/<id>/server 与 web 布局。外部生成验证使用隔离的 dotnet new 模板配置，验证空宿主、插件生产安装和开发 DLL/Vite 接入。

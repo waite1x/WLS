@@ -57,12 +57,12 @@ try {
   await stop(prod)
   console.log('PASS: production browser, shared identity, UI and order workflow')
 
-  for (const project of ['samples/Orders/Backend/WLS.Orders.Backend.csproj','samples/WLS.DemoHost/WLS.DemoHost.csproj']) {
-    const build=spawnSync('dotnet',['build',project,'-c','Debug'],{stdio:'inherit'})
+  for (const project of ['samples/Orders/Backend/WLS.Orders.Backend.csproj','templates/WLS.DemoHost/WLS.DemoHost.csproj']) {
+    const build=spawnSync('dotnet',['build',project,'-c','Debug','-p:WlsUseSourcePlatform=false'],{stdio:'inherit'})
     assert.equal(build.status,0)
   }
   const pluginDir=resolve('samples/Orders/Backend/bin/Debug/net10.0')
-  const hostDir=resolve('samples/WLS.DemoHost/bin/Debug/net10.0')
+  const hostDir=resolve('templates/WLS.DemoHost/bin/Debug/net10.0')
   assert(existsSync(resolve(pluginDir,'WLS.Orders.Backend.dll')))
   assert.equal(readFileSync(resolve(pluginDir,'WLS.Orders.Backend.pdb')).subarray(0,4).toString(),'BSJB')
   const symbols=spawnSync('dotnet',['run','--file','scripts/verify-debug-symbols.cs','--',
@@ -72,8 +72,8 @@ try {
   assert(!readFileSync(resolve(hostDir,'WLS.DemoHost.deps.json'),'utf8').includes('WLS.Orders.Backend'))
   // Use the same app with a deployed copy present; dev overrides must win by plugin ID.
   const dev=start('dotnet',['bin/Debug/net10.0/WLS.DemoHost.dll','--urls','http://localhost:5080'],{
-    cwd:'samples/WLS.DemoHost',
-    env:{...process.env,ASPNETCORE_ENVIRONMENT:'Development',Wls__PluginsDirectory:resolve('artifacts/publish/plugins')},
+    cwd:'templates/WLS.DemoHost',
+    env:{...process.env,ASPNETCORE_ENVIRONMENT:'Development',Wls__DevelopmentConfig:resolve('eng/orders-development.json'),Wls__PluginsDirectory:resolve('artifacts/publish/plugins')},
     stdio:['ignore','pipe','pipe']
   })
   const base='http://localhost:5080'

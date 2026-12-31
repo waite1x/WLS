@@ -1,6 +1,6 @@
 <Solution>
-  <Folder Name="/samples/">
-    <Project Path="samples/WLS.DemoHost/WLS.DemoHost.csproj" />
+  <Folder Name="/templates/">
+    <Project Path="templates/WLS.DemoHost/WLS.DemoHost.csproj" />
   </Folder>
   <Folder Name="/samples/Orders/" />
   <Folder Name="/samples/Orders/Backend/">

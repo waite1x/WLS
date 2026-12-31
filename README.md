@@ -48,7 +48,7 @@ dotnet WLS.DemoHost.dll --urls http://localhost:5080
 
 ## 插件前后端本地联调（同一个应用启动项目）
 
-整个 Demo 只有 **WLS.DemoHost** 一个 ASP.NET 启动项目，既是业务应用，也是调试宿主。它不引用订单后端项目或 DLL，不需要单独 DevHost。内置系统信息模块来自 WLS.Platform NuGet，和外部订单插件同时运行。
+整个 Demo 只有 **WLS.DemoHost** 一个 ASP.NET 启动项目，既是业务应用，也是调试宿主。它不引用订单后端项目或 DLL，不需要单独 DevHost。内置系统信息模块和外部订单插件同时运行。仓库开发使用平台源码引用，发布验收使用平台 NuGet 引用。
 
 先确保根目录运行过 `npm ci` 和 `npm run build:platform`，关闭生产演示服务（端口 5080）。
 
@@ -62,7 +62,7 @@ npm run dev:host
 
 ```bash
 dotnet build samples/Orders/Backend/WLS.Orders.Backend.csproj -c Debug
-dotnet run --project samples/WLS.DemoHost/WLS.DemoHost.csproj
+dotnet run --project templates/WLS.DemoHost/WLS.DemoHost.csproj -- --Wls:DevelopmentConfig=../../eng/orders-development.json
 ```
 
 终端 B：启动前端插件开发服务器：
@@ -75,7 +75,7 @@ npm run dev:plugin
 
 ### 开发配置
 
-在现有应用的 `appsettings.Development.json` 中添加配置（相对路径基于宿主 ContentRoot）：
+仓库样例由开发命令自动传入同样的配置。自行开发时，可在应用的 `appsettings.Development.json` 添加以下配置，相对路径基于宿主 ContentRoot。
 
 ```json
 {
@@ -84,7 +84,7 @@ npm run dev:plugin
       {
         "Id": "orders",
         "Name": "订单管理",
-        "ServerAssembly": "../Orders/Backend/bin/Debug/net10.0/WLS.Orders.Backend.dll",
+        "ServerAssembly": "../../samples/Orders/Backend/bin/Debug/net10.0/WLS.Orders.Backend.dll",
         "Origin": "http://localhost:5173"
       }
     ]
@@ -122,8 +122,10 @@ WLS/
 │       ├── sdk/                # 插件 API / 注入服务
 │       ├── ui/                 # WlsPage 公共业务组件
 │       └── vite-plugin/        # 开发共享依赖重定向及 ESM 构建
+├── templates/
+│   ├── WLS.DemoHost/           # 唯一启动项和宿主模板
+│   └── WlsPlugin/              # 前后端插件模板
 ├── samples/
-│   ├── WLS.DemoHost/           # 唯一启动项，仅 NuGet 引用，开发/生产复用
 │   └── Orders/
 │       ├── Backend/            # ABP Module + 原生 Controller
 │       ├── Web/                # Vue 独立插件、开发服务器、TSX
@@ -157,3 +159,21 @@ npm run smoke:browser
 - ABP 仅引入 Volo.Abp.Core；其许可证及其他依赖许可证需按分发方式遵守。此 Demo 不代表所有第三方代码可随意重新许可。
 
 实测结果参见 [docs/VALIDATION.md](docs/VALIDATION.md)。
+
+## 发布和使用项目模板
+
+`templates/WLS.DemoHost` 同时是解决方案启动项目和 `wls-host` 的模板源码。模板目录外的 `templates/Directory.Build.targets` 在仓库内接入平台源码。完整生产构建显式选择 NuGet 引用，仓库外生成的项目默认引用同版本平台 NuGet。订单联调配置位于 `eng/orders-development.json`，由开发脚本或 VS Code 启动配置传入。
+
+```bash
+npm run build:platform
+npm run build:templates
+dotnet new install ./artifacts/nuget/WLS.Templates.0.1.0.nupkg
+dotnet new wls-host -n Acme.Host -o /path/to/Acme.Host
+dotnet new wls-plugin -n Acme.Inventory -o /path/to/Acme.Inventory --pluginId inventory
+```
+
+生成项目的 NuGet 源需能找到 `WLS.Platform`。本地可将仓库的 `artifacts/nuget` 添加到部署工作区的 NuGet.Config。前端从发布了 WLS SDK 的 npm 源执行 `npm install`。使用本地构建产物时，在生成插件的 Web 目录执行 `npm install --no-save /path/to/wls-sdk-0.1.0.tgz /path/to/wls-ui-0.1.0.tgz /path/to/wls-vite-plugin-0.1.0.tgz`，三个包位于 `artifacts/npm`。
+
+开发时单独 Debug 构建插件 Backend，在宿主 `appsettings.Development.json` 的 `Wls:DevelopmentPlugins` 填入插件 ID、Debug DLL 路径和 Vite Origin。在 Web 执行 `npm run dev`，从原宿主访问 `/app/plugins/inventory/home`。多个插件可通过环境变量 `WLS_PLUGIN_PORT` 分配端口。
+
+生产时在生成的插件根目录执行 `node scripts/package.mjs`，复制整个 `artifacts/plugins/inventory` 到已发布宿主的 `plugins/` 中并重启应用。模板包、平台 NuGet 和 SDK 的示例版本是 0.1.0。仓库外生成验证使用 `npm run smoke:templates`，前置条件是已构建平台和模板包。

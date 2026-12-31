@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'WLS.DemoHost' and '$(WlsUseSourcePlatform)' == ''">
+    <WlsUseSourcePlatform>true</WlsUseSourcePlatform>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'WLS.DemoHost' and '$(WlsUseSourcePlatform)' == 'true'">
+    <PackageReference Remove="WLS.Platform" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/WLS.Platform/WLS.Platform.csproj" />
+  </ItemGroup>
+</Project>

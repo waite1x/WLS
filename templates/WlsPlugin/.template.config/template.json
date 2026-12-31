@@ -1,0 +1,18 @@
+{
+  "identity": "WLS.Templates.Plugin",
+  "name": "WLS Full-stack Plugin",
+  "shortName": "wls-plugin",
+  "sourceName": "WlsPlugin",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "symbols": {
+    "pluginId": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "Unique lowercase plugin ID",
+      "isRequired": true,
+      "replaces": "wls-example"
+    }
+  },
+  "sources": [{ "include": ["**/*", "**/.gitignore"], "exclude": ["**/.template.config/**", "**/bin/**", "**/obj/**", "**/node_modules/**", "**/dist/**", "**/artifacts/**"] }]
+}
