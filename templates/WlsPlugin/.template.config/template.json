@@ -2,7 +2,7 @@
   "identity": "WLS.Templates.Plugin",
   "name": "WLS Full-stack Plugin",
   "shortName": "wls-plugin",
-  "sourceName": "WlsPlugin",
+  "sourceName": "WlsPluginTemplate",
   "preferNameDirectory": true,
   "tags": { "language": "C#", "type": "project" },
   "symbols": {

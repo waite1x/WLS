@@ -15,7 +15,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <WlsPage title="WlsPlugin">
+  <WlsPage title="WlsPluginTemplate">
     <el-card>{{ message }}</el-card>
   </WlsPage>
 </template>

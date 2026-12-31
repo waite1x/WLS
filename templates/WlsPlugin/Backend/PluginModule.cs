@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Volo.Abp.Modularity;
 using WLS.Platform;
 
-namespace WlsPlugin.Backend;
+namespace WlsPluginTemplate.Backend;
 
 [DependsOn(typeof(WlsPlatformModule))]
 public sealed class PluginModule : AbpModule { }
@@ -12,5 +12,5 @@ public sealed class PluginModule : AbpModule { }
 public sealed class PluginController : ControllerBase
 {
     [HttpGet]
-    public object Get() => new { Message = "WlsPlugin is running" };
+    public object Get() => new { Message = "WlsPluginTemplate is running" };
 }
