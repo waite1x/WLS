@@ -25,7 +25,7 @@ internal sealed class PluginCatalog
     internal static PluginCatalog Discover(WebApplicationBuilder builder)
     {
         var catalog = new PluginCatalog();
-        var root = Path.GetFullPath(builder.Configuration["Wls:PluginsDirectory"] ?? "plugins", builder.Environment.ContentRootPath);
+        var root = Path.GetFullPath(builder.Configuration["Wls:PluginsDirectory"] ?? "plugins", AppContext.BaseDirectory);
         if (Directory.Exists(root))
         {
             foreach (var dir in Directory.EnumerateDirectories(root).Order())

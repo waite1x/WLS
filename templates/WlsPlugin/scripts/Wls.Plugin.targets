@@ -1,7 +1,0 @@
-<Project>
-  <Target Name="StageWlsPlugin" AfterTargets="Build"
-          Condition="'$(WlsPluginsDirectory)' != '' and '$(DesignTimeBuild)' != 'true'">
-    <Exec WorkingDirectory="$(MSBuildProjectDirectory)"
-          Command="node &quot;$(MSBuildThisFileDirectory)stage.mjs&quot; &quot;$(MSBuildProjectDirectory)/..&quot; &quot;$(TargetPath)&quot; &quot;$(WlsPluginsDirectory)&quot;" />
-  </Target>
-</Project>

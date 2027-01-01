@@ -1,0 +1,10 @@
+node_modules/
+**/bin/
+**/obj/
+**/dist/
+artifacts/
+host/plugins/
+*.user
+*.suo
+.idea/
+.env.local

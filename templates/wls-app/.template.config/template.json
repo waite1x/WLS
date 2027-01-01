@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "identity": "WLS.Templates.Application",
+  "name": "WLS Complete Application",
+  "shortName": "wls-app",
+  "sourceName": "WlsAppTemplate",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "symbols": {
+    "pluginId": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "Unique lowercase ID for the included sample plugin",
+      "defaultValue": "sample",
+      "replaces": "wls-example"
+    }
+  },
+  "sources": [
+    {
+      "include": ["**/*", "**/.gitignore"],
+      "exclude": [
+        "**/.template.config/**",
+        "host/plugins/**",
+        "**/bin/**",
+        "**/obj/**",
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/artifacts/**"
+      ]
+    }
+  ]
+}

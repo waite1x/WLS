@@ -1,10 +1,12 @@
 <Solution>
-  <Folder Name="/templates/">
-    <Project Path="templates/WLS.DemoHost/WLS.DemoHost.csproj" />
+  <Folder Name="/templates/" />
+  <Folder Name="/samples/" />
+  <Folder Name="/samples/sample-app/" />
+  <Folder Name="/samples/sample-app/host/">
+    <Project Path="samples/sample-app/host/WlsSampleApp.Host.csproj" />
   </Folder>
-  <Folder Name="/samples/Orders/" />
-  <Folder Name="/samples/Orders/Backend/">
-    <Project Path="samples/Orders/Backend/WLS.Orders.Backend.csproj" />
+  <Folder Name="/samples/sample-app/plugins/orders/backend/">
+    <Project Path="samples/sample-app/plugins/orders/backend/WLS.Orders.Backend.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/WLS.Platform/WLS.Platform.csproj" />

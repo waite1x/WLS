@@ -6,5 +6,5 @@
     "types": ["vite/client", "element-plus/global", "node"],
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
-  "include": ["frontend/**/*.ts", "frontend/**/*.tsx", "frontend/**/*.vue", "samples/Orders/Web/src/**/*"]
+  "include": ["frontend/**/*.ts", "frontend/**/*.tsx", "frontend/**/*.vue", "samples/sample-app/plugins/**/*.ts", "samples/sample-app/plugins/**/*.vue"]
 }

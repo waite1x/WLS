@@ -95,7 +95,7 @@ public sealed class OrdersModule : AbpModule
 
 ### 4.2 调试方案
 
-- 只有一个应用启动项目 WLS.DemoHost，其源代码和 csproj 只引用平台 NuGet；业务插件项目可以独立所在目录或解决方案中构建，无 ProjectReference/Reference。
+- 完整应用模板的 host 项目只引用平台 NuGet；业务插件项目可以独立所在目录或解决方案中构建，无 ProjectReference/Reference。
 - Development 模式由应用的 appsettings.Development.json 指定 Wls:DevelopmentPlugins 中的 Id、ServerAssembly（Debug CLR 程序集的绝对路径或相对 ContentRoot 路径）、Origin（Vite 本地地址）。按插件 ID 覆盖相应的已安装后端或前端，两个字段也可独立使用。
 - ABP 按准确 DLL 文件路径发现模块；同目录可放匹配的 Portable PDB，IDE 启动应用或附加其 .NET 进程即可调试业务源码。开发日志包含实际程序集路径。修改 C# 后须重新构建插件、重启应用，不支持外部 DLL 的运行时替换与 Hot Reload。
 - Production 模式忽略 DevelopmentPlugins；根据插件 manifest 加载部署的 DLL/ESM。内置 system ID 保留，后端由 WlsPlatformModule 依赖 WlsSystemModule；前端从 NuGet 的 RCL system.js 以同一 SDK 协议注册。
@@ -207,7 +207,7 @@ Vite 配置从宿主 Runtime API 获取实际模块 URL，经 resolveId 将开�
 
 ## 11. 启动项目与插件模板
 
-WLS.Templates NuGet 内包含 wls-host 和 wls-plugin。templates/WLS.DemoHost 是解决方案里的实际启动项目，也是宿主模板的唯一源码目录。templates/Directory.Build.targets 只在仓库内将宿主引用切换到平台源码。生产发布使用 WlsUseSourcePlatform=false，模板生成的项目通过 PackageReference 取得 WLS.Platform。订单插件由仓库宿主的 Debug 构建目标构建，并由插件项目输出到宿主 plugins 目录。模板生成的空宿主可直接启动。
+WLS.Templates NuGet 内包含 wls-app 和 wls-plugin。templates/wls-app 是可分发的完整应用模板，生成的 host 通过 PackageReference 取得 WLS.Platform。host/Directory.Build.targets 自动把 plugins/*/backend/*.csproj 加为 build-only 项目引用，使 F5 构建 host 时同步构建插件后端。插件 targets 将 DLL/PDB、manifest 和前端文件 staging 到 host 的 bin/<Configuration>/<TargetFramework>/plugins/<id>；PluginCatalog 从 AppContext.BaseDirectory 下的 plugins 读取插件。samples/sample-app 基于该模板并通过 ProjectReference 使用平台源码进行平台开发。
 
 wls-plugin 生成独立的 .NET 类库、Vue ESM 插件、插件清单和打包脚本。生产产物沿用 plugins/<id>/server 与 web 布局。外部生成验证使用隔离的 dotnet new 模板配置，验证空宿主、插件生产安装和开发 DLL/Vite 接入。
 

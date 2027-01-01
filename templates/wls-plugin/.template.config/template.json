@@ -1,0 +1,24 @@
+{
+  "identity": "WLS.Templates.Plugin",
+  "name": "WLS Full-stack Plugin",
+  "shortName": "wls-plugin",
+  "description": "Create a full-stack plugin under the current application's plugins directory.",
+  "sourceName": "WlsPluginTemplate",
+  "preferNameDirectory": false,
+  "tags": { "language": "C#", "type": "project" },
+  "symbols": {
+    "pluginId": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "Unique lowercase plugin ID",
+      "isRequired": true,
+      "replaces": "wls-example"
+    }
+  },
+  "sources": [{
+    "source": "plugins",
+    "target": "plugins",
+    "include": ["**/*", "**/.gitignore"],
+    "exclude": ["**/.template.config/**", "**/bin/**", "**/obj/**", "**/node_modules/**", "**/dist/**", "**/artifacts/**"]
+  }]
+}

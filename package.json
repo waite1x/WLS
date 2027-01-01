@@ -5,7 +5,7 @@
   "type": "module",
   "workspaces": [
     "frontend/packages/*",
-    "samples/Orders/Web"
+    "samples/sample-app/plugins/*/frontend"
   ],
   "scripts": {
     "build:platform": "node scripts/build-platform.mjs",
@@ -13,12 +13,9 @@
     "build": "node scripts/build-all.mjs",
     "dev:plugin": "npm run dev -w @wls/orders-plugin",
     "check": "vue-tsc --noEmit -p tsconfig.json",
-    "smoke": "node scripts/smoke.mjs",
-    "smoke:browser": "node scripts/smoke-browser.mjs",
-    "build:dev": "dotnet build templates/WLS.DemoHost/WLS.DemoHost.csproj -c Debug",
-    "dev:host": "npm run build:dev && dotnet run --no-build --project templates/WLS.DemoHost/WLS.DemoHost.csproj",
-    "build:templates": "dotnet pack eng/WLS.Templates.csproj -c Release -o artifacts/nuget",
-    "smoke:templates": "node scripts/smoke-templates.mjs"
+    "build:dev": "node scripts/build-dev.mjs",
+    "dev:host": "npm run build:dev && node scripts/run-dev-host.mjs",
+    "build:templates": "dotnet pack eng/WLS.Templates.csproj -c Release -o artifacts/nuget"
   },
   "dependencies": {
     "@element-plus/icons-vue": "2.3.2",
@@ -31,7 +28,6 @@
     "@types/node": "^24.0.0",
     "@vitejs/plugin-vue": "6.1.2",
     "@vitejs/plugin-vue-jsx": "5.1.8",
-    "playwright": "^1.66.1",
     "typescript": "5.9.3",
     "vite": "8.4.6",
     "vue-tsc": "3.4.5"

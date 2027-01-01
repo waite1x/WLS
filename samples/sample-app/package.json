@@ -1,0 +1,12 @@
+{
+  "name": "sample-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["plugins/*/frontend"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:plugins": "node scripts/build-plugins.mjs",
+    "dev": "node scripts/dev.mjs"
+  }
+}

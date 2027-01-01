@@ -26,32 +26,32 @@ npm run build
 1. 构建 development / production 两套公共运行时。
 2. 构建 Vue 宿主，将宿主、内置 system 插件 JS/CSS 放入 WLS.Platform RCL 的 wwwroot。
 3. 执行 dotnet pack 生成 `artifacts/nuget/WLS.Platform.0.1.0.nupkg`、npm SDK tarball。
-4. 独立构建订单后端 DLL 和订单 Vue ESM 插件。
-5. 从本地 NuGet 源发布纯宿主项目，复制订单插件到其 plugins 目录。
+4. 发布 `samples/sample-app` 中直接引用平台源码的宿主，并构建 Orders 插件。
+5. 将所有插件放进宿主的 `plugins/` 目录。
 
 启动：
 
 ```bash
 cd artifacts/publish
-dotnet WLS.DemoHost.dll --urls http://localhost:5080
+dotnet WlsSampleApp.Host.dll --urls http://localhost:5080
 ```
 
 打开 <http://localhost:5080/app/>。工作台展示内置系统信息与外部订单插件；左侧订单管理支持创建、查询和审核订单。
 
-确认宿主项目只引用 NuGet，不引用平台源项目或订单源项目：
+示例宿主直接引用平台项目，便于在此应用中开发和调试平台：
 
 ```xml
-<PackageReference Include="WLS.Platform" Version="0.1.0" />
+<ProjectReference Include="../../../src/WLS.Platform/WLS.Platform.csproj" />
 ```
 
-生产只需 ASP.NET Core 10 Runtime，无需 Node.js。订单数据为进程内存，重启恢复初始值。
+可分发的 `wls-app` 模板仍使用 `WLS.Platform` NuGet 包。生产只需 ASP.NET Core 10 Runtime，无需 Node.js。订单数据为进程内存，重启恢复初始值。
 
 ## 在同一个宿主中调试插件
 
-首次运行 `npm ci` 和 `npm run build:platform`，随后运行 `npm run dev:host`，或使用 IDE 调试 WLS.DemoHost。仓库内 Debug 构建通过 MSBuild 目标自动构建订单插件，插件项目输出到以下目录：
+首次运行 `npm ci` 和 `npm run build:platform`，随后运行 `npm run dev:host`，或使用 IDE 调试 `samples/sample-app` 中的宿主。Debug 构建脚本会构建 Orders 插件，插件项目输出到以下目录：
 
 ```text
-templates/WLS.DemoHost/plugins/orders/
+samples/sample-app/host/bin/Debug/net10.0/plugins/orders/
 ├── plugin.json
 ├── server/
 │   ├── WLS.Orders.Backend.dll
@@ -60,7 +60,7 @@ templates/WLS.DemoHost/plugins/orders/
     └── index.js
 ```
 
-Host 通过清单加载插件，应用配置无需填写 DevelopmentPlugins。打开 <http://localhost:5080/app/plugins/orders/list>，在 OrdersController 中设置断点。VS Code 的 F5 配置会执行相同的 Debug 构建。后端修改后重新构建并重启宿主，前端修改后重新构建并刷新页面。前端资源由插件的 Vite 构建生成。
+Host 通过清单加载插件，应用配置无需填写 DevelopmentPlugins。打开 <http://localhost:5080/app/plugins/orders/list>，在 OrdersController 中设置断点。插件后端位于 `samples/sample-app/plugins/orders/backend`。MSBuild 会自动向上查找并导入 `samples/sample-app/plugins/Directory.Build.targets`，所以项目文件无需手写 Import；该文件再导入 app 根目录的共享 staging targets。后端修改后重新构建并重启宿主，前端修改后重新构建并刷新页面。前端资源由插件的 Vite 构建生成。
 
 ## 目录
 
@@ -75,27 +75,23 @@ WLS/
 │       ├── ui/                 # WlsPage 公共业务组件
 │       └── vite-plugin/        # 开发共享依赖重定向及 ESM 构建
 ├── templates/
-│   ├── WLS.DemoHost/           # 唯一启动项和宿主模板
-│   └── WlsPlugin/              # 前后端插件模板
+│   ├── wls-app/                # 完整应用项目模板
+│   └── wls-plugin/             # 生成到现有应用 plugins/ 下的插件模板
 ├── samples/
-│   └── Orders/
-│       ├── Backend/            # ABP Module + 原生 Controller
-│       ├── Web/                # Vue 独立插件、开发服务器、TSX
-│       └── plugin.json
+│   └── sample-app/             # 完整应用示例、Orders 插件与平台开发宿主
 ├── scripts/                    # 跨平台构建和测试
 ├── docs/ARCHITECTURE.md         # 前后端完整技术方案
 └── .github/workflows/ci.yml
 ```
 
-## 单独测试
+## 类型检查和构建
 
 ```bash
 npm run check
-npm run smoke
-npm run smoke:browser
+npm run build
 ```
 
-前两者分别进行 TS/SFC 类型检查和生产发布 API/静态资源测试。浏览器测试使用 Playwright（默认需 `npx playwright install chromium`；也可设置 `WLS_CHROMIUM` 为已有 Chromium 的绝对路径），验证真实页面共享运行时、订单操作及开发 HMR。
+`npm run check` 检查 Vue SFC、TypeScript 和 TSX。`npm run build` 构建平台包并发布应用及插件。
 
 ## 独立二次开发的分发边界
 
@@ -114,33 +110,29 @@ npm run smoke:browser
 
 ## 发布和使用项目模板
 
-`templates/WLS.DemoHost` 同时是解决方案启动项目和 `wls-host` 的模板源码。模板目录外的 `templates/Directory.Build.targets` 在仓库内接入平台源码。完整生产构建显式选择 NuGet 引用，仓库外生成的项目默认引用同版本平台 NuGet。订单插件通过仓库内的 Debug 构建目标自动构建。
+模板包提供两个项目模板：`wls-app` 会创建完整应用目录，包含 host、示例插件、解决方案、NuGet/npm 配置和完整构建脚本；在应用目录运行 `wls-plugin` 会把插件项目创建到 `plugins/<项目名>/`，并由应用根目录的构建脚本统一构建和部署。仓库演示和后续平台开发使用 `samples/sample-app`，模板源保留在 `templates/wls-app`。
 
 ```bash
 npm run build:platform
 npm run build:templates
 dotnet new install ./artifacts/nuget/WLS.Templates.0.1.0.nupkg
-dotnet new wls-host -n Acme.Host -o /path/to/Acme.Host
-dotnet new wls-plugin -n Acme.Inventory -o /path/to/Acme.Inventory --pluginId inventory
+dotnet new wls-app -n Acme.App -o /path/to/Acme.App --pluginId sample
+cd /path/to/Acme.App
+dotnet new wls-plugin -n Acme.Inventory --pluginId inventory
 ```
 
-生成项目的 NuGet 源需能找到 `WLS.Platform`。本地可将仓库的 `artifacts/nuget` 添加到部署工作区的 NuGet.Config。前端从发布了 WLS SDK 的 npm 源执行 `npm install`。使用本地构建产物时，在生成插件的 Web 目录执行 `npm install --no-save /path/to/wls-sdk-0.1.0.tgz /path/to/wls-ui-0.1.0.tgz /path/to/wls-vite-plugin-0.1.0.tgz`，三个包位于 `artifacts/npm`。
-
-生成的插件项目支持将产物直接输出到宿主插件目录。在插件根目录执行：
+完整应用的根目录提供构建和开发脚本：
 
 ```bash
-dotnet build Backend/Acme.Inventory.Backend.csproj -c Debug -p:WlsPluginsDirectory=/absolute/path/Acme.Host/plugins
+cd /path/to/Acme.App
+mkdir -p artifacts/nuget
+cp /path/to/WLS.Platform.0.1.0.nupkg artifacts/nuget/
+npm install
+npm run build
+cd artifacts/publish
+dotnet Acme.App.Host.dll --urls http://localhost:5080
 ```
 
-如果希望 F5 自动生成插件，可在应用项目加入 Debug 构建目标：
+`wls-plugin` 在当前应用目录下生成 `plugins/<项目名>/`。`npm run build` 发布 host、构建 `plugins/*/backend` 下所有插件，并将插件前后端产物放进发布目录。`npm run dev` 则在本机 Debug 构建 host 和插件后启动应用。生成项目的 NuGet 源需能找到 `WLS.Platform`；需要私有源时，将它加入生成目录中的 `NuGet.Config`。前端从发布了 WLS SDK 的 npm 源执行 `npm install`。使用本地构建产物时，在生成应用根目录执行 `npm install --no-save /path/to/wls-sdk-0.1.0.tgz /path/to/wls-ui-0.1.0.tgz /path/to/wls-vite-plugin-0.1.0.tgz`，三个包位于 `artifacts/npm`。
 
-```xml
-<Target Name="BuildInventoryPlugin" BeforeTargets="BeforeBuild"
-        Condition="'$(Configuration)' == 'Debug' and '$(DesignTimeBuild)' != 'true'">
-  <Exec Command="dotnet build &quot;../Acme.Inventory/Backend/Acme.Inventory.Backend.csproj&quot; -c Debug &quot;-p:WlsPluginsDirectory=$(MSBuildProjectDirectory)/plugins&quot;" />
-</Target>
-```
-
-先在 Web 安装 SDK 依赖，再启动宿主，访问 `/app/plugins/inventory/home`。宿主扫描生成的插件目录。
-
-生产时在生成的插件根目录执行 `node scripts/package.mjs`，复制整个 `artifacts/plugins/inventory` 到已发布宿主的 `plugins/` 中并重启应用。模板包、平台 NuGet 和 SDK 的示例版本是 0.1.0。仓库外生成验证使用 `npm run smoke:templates`，前置条件是已构建平台和模板包。
+应用根目录下的 `Acme.App.Plugin.targets` 由 `plugins/Directory.Build.targets` 自动导入，为示例插件和新增插件执行 staging。host 的 `Directory.Build.targets` 会自动引用 `plugins/*/backend/*.csproj` 作为 build-only 项目引用；直接 F5 启动 host 即可构建并调试这些插件。插件产物进入 `host/bin/<Configuration>/<TargetFramework>/plugins/<插件ID>/`，也可以把完整的预构建插件目录放到该运行目录。发布脚本通过 `WlsPluginsDirectory` 指定发布目录。使用本地 SDK tarball 时，按上面的命令在应用根目录安装依赖。在 host 项目启动后，打开 `/app/plugins/inventory/home`。宿主扫描运行目录下的插件。模板包、平台 NuGet 和 SDK 的示例版本是 0.1.0。
