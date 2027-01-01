@@ -6,5 +6,5 @@
   <PropertyGroup Condition="'$(WlsPluginsDirectory)' == '' and '$(Configuration)' == 'Debug'">
     <WlsPluginsDirectory>../../../templates/WLS.DemoHost/plugins</WlsPluginsDirectory>
   </PropertyGroup>
-  <Import Project="../../../templates/WlsPlugin/scripts/Wls.Plugin.targets" />
+  <Import Project="../scripts/Wls.Plugin.targets" />
 </Project>
