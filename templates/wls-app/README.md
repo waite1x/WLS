@@ -6,9 +6,9 @@ This directory is a complete application: an ASP.NET Core host, a full stack sam
 
 - .NET SDK 10
 - Node.js 22.12 or newer and npm
-- NuGet access to `WLS.Platform` 0.1.0 and npm access to the WLS SDK and CLI packages
+- NuGet access to `WLS.Platform` 0.1.1 and npm access to the WLS SDK and CLI packages
 
-The NuGet configuration includes `artifacts/nuget` and nuget.org. Copy `WLS.Platform.0.1.0.nupkg` to that local feed or add the private feed URL to `NuGet.Config`.
+The NuGet configuration includes `artifacts/nuget` and nuget.org. Copy `WLS.Platform.0.1.1.nupkg` to that local feed or add the private feed URL to `NuGet.Config`.
 
 ## Build and run
 

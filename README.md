@@ -25,7 +25,7 @@ npm run build
 
 1. 构建 development / production 两套公共运行时。
 2. 构建 Vue 宿主，将宿主、内置 system 插件 JS/CSS 放入 WLS.Platform RCL 的 wwwroot。
-3. 执行 dotnet pack 生成 `artifacts/nuget/WLS.Platform.0.1.0.nupkg`，并打包 SDK、UI、Vite 插件和应用 CLI npm tarball。
+3. 执行 dotnet pack 生成 `artifacts/nuget/WLS.Platform.0.1.1.nupkg`，并打包 SDK、UI、Vite 插件和应用 CLI npm tarball。
 4. 由 `@wls-dev/cli` 发布 `samples/sample-app` 中直接引用平台源码的宿主，并构建 Orders 插件。
 5. 将所有插件放进宿主的 `plugins/` 目录。
 
@@ -124,7 +124,7 @@ npm run build
 ```bash
 npm run build:platform
 npm run build:templates
-dotnet new install ./artifacts/nuget/WLS.Templates.0.1.0.nupkg
+dotnet new install ./artifacts/nuget/WLS.Templates.0.1.1.nupkg
 dotnet new wls-app -n Acme.App -o /path/to/Acme.App --pluginId sample
 cd /path/to/Acme.App
 dotnet new wls-plugin -n Acme.Inventory --pluginId inventory
@@ -137,7 +137,7 @@ dotnet new wls-plugin -n Acme.Inventory --pluginId inventory
 ```bash
 cd /path/to/Acme.App
 mkdir -p artifacts/nuget
-cp /path/to/WLS.Platform.0.1.0.nupkg artifacts/nuget/
+cp /path/to/WLS.Platform.0.1.1.nupkg artifacts/nuget/
 npm install
 npm run build
 cd artifacts/publish
@@ -146,4 +146,4 @@ dotnet Acme.App.Host.dll --urls http://localhost:5080
 
 `wls-plugin` 在当前应用目录下生成 `plugins/<项目名>/`。`npm run build` 发布 host、构建 `plugins/*/backend` 下所有插件，并将插件前后端产物放进发布目录。`npm run dev` 则在本机 Debug 构建 host 和插件后启动应用。生成项目的 NuGet 源需能找到 `WLS.Platform`；需要私有源时，将它加入生成目录中的 `NuGet.Config`。前端从发布了 WLS 包的 npm 源执行 `npm install`。使用本地构建产物时，在生成应用根目录执行 `npm install --no-save /path/to/wls-dev-sdk-0.1.0.tgz /path/to/wls-dev-ui-0.1.0.tgz /path/to/wls-dev-vite-plugin-0.1.0.tgz /path/to/wls-dev-cli-0.1.0.tgz`，四个包位于仓库的 `artifacts/npm`。
 
-`plugins/Directory.Build.targets` 和 `host/Directory.Build.targets` 会导入 CLI npm 包中的 MSBuild targets。host target 自动引用 `plugins/*/backend/*.csproj` 作为 build-only 项目引用；直接 F5 启动 host 即可构建并调试这些插件。插件产物进入 `host/bin/<Configuration>/<TargetFramework>/plugins/<插件ID>/`，也可以把完整的预构建插件目录放到该运行目录。CLI 通过 `WlsPluginsDirectory` 指定发布目录。使用本地 npm tarball 时，按上面的命令安装依赖。在 host 项目启动后，打开 `/app/plugins/inventory/home`。宿主扫描运行目录下的插件。模板包、平台 NuGet、SDK 和 CLI 的示例版本是 0.1.0。
+`plugins/Directory.Build.targets` 和 `host/Directory.Build.targets` 会导入 CLI npm 包中的 MSBuild targets。host target 自动引用 `plugins/*/backend/*.csproj` 作为 build-only 项目引用；直接 F5 启动 host 即可构建并调试这些插件。插件产物进入 `host/bin/<Configuration>/<TargetFramework>/plugins/<插件ID>/`，也可以把完整的预构建插件目录放到该运行目录。CLI 通过 `WlsPluginsDirectory` 指定发布目录。使用本地 npm tarball 时，按上面的命令安装依赖。在 host 项目启动后，打开 `/app/plugins/inventory/home`。宿主扫描运行目录下的插件。模板和平台 NuGet 为 0.1.1，前端运行时协议仍为 0.1.0。

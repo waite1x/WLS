@@ -55,6 +55,8 @@ public static class WlsHosting
             return catalog.GetEntries(context.Request.PathBase);
         });
         app.MapGet("/", (HttpContext ctx) => Results.Redirect($"{ctx.Request.PathBase}/app/"));
+        if (app.Environment.IsDevelopment())
+            app.MapGet("/web", (HttpContext ctx) => Results.Redirect($"{ctx.Request.PathBase}/app/"));
         app.MapFallback("/app/{*path:nonfile}", (HttpContext ctx) =>
         {
             ctx.Response.Headers.CacheControl = "no-store";

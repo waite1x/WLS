@@ -2,6 +2,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
+import type { Plugin, PluginOption } from 'vite'
 import type { DevServer } from '../types.js'
 import { AppProjectLocator } from './appProjectLocator.js'
 
@@ -10,7 +11,7 @@ interface ViteModule {
 }
 
 interface WlsVitePluginModule {
-  wlsPlugin(options: { host: string; port: number }): unknown
+  wlsPlugin(options: { host: string; port: number }): PluginOption
 }
 
 export class PluginDevelopmentServer {
@@ -42,11 +43,23 @@ export class PluginDevelopmentServer {
     const pluginsRoot = join(appRoot, 'plugins')
 
     // 所有插件共用一個 Vite 根目錄與監聽埠，新增插件不必再配置服務。
+    const reloadPlugin: Plugin = {
+      name: 'wls-reload-plugin-source',
+      enforce: 'post',
+      handleHotUpdate({ file, server }) {
+        // 宿主只在啟動時註冊路由與選單。重新載入頁面可同步更新已註冊的元件。
+        const path = file.replaceAll('\\', '/')
+        if (!frontends.some(root => path.startsWith(root.replaceAll('\\', '/') + '/frontend/src/'))) return
+        if (/\.(css|less|scss|sass|styl)$/i.test(path)) return
+        server.ws.send({ type: 'full-reload', path: '*' })
+        return []
+      }
+    }
     const server = await createServer({
       root: pluginsRoot,
       configFile: false,
       envDir: false,
-      plugins: wlsPlugin({ host: hostUrl, port: Number(origin.port || 80) }),
+      plugins: [wlsPlugin({ host: hostUrl, port: Number(origin.port || 80) }), reloadPlugin],
       server: {
         host: origin.hostname.replace(/[\[\]]/g, ''),
         origin: origin.origin,
@@ -54,7 +67,12 @@ export class PluginDevelopmentServer {
         watch: { ignored: ['**/backend/**', '**/dist/**'] }
       }
     })
-    await server.listen()
+    try {
+      await server.listen()
+    } catch (error) {
+      await server.close()
+      throw error
+    }
     console.log(`Serving ${frontends.length} plugin frontend(s) at ${origin.origin}`)
     return server
   }
