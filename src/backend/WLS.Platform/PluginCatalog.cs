@@ -59,6 +59,10 @@ internal sealed class PluginCatalog
         }
         if (builder.Environment.IsDevelopment())
         {
+            var sharedOrigin = builder.Configuration["Wls:PluginDevServer"];
+            if (!string.IsNullOrWhiteSpace(sharedOrigin))
+                catalog.DiscoverFrontends(builder.Environment.ContentRootPath, LocalOrigin(sharedOrigin));
+
             var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in builder.Configuration.GetSection("Wls:DevelopmentPlugins").GetChildren())
             {
@@ -75,18 +79,46 @@ internal sealed class PluginCatalog
                     catalog.DevelopmentAssemblies.Add(id, ValidateAssembly(
                         Path.GetFullPath(assembly, builder.Environment.ContentRootPath)));
 
-                if (!string.IsNullOrWhiteSpace(webOrigin))
+                if (string.IsNullOrWhiteSpace(sharedOrigin) && !string.IsNullOrWhiteSpace(webOrigin))
                 {
-                    var origin = new Uri(webOrigin);
-                    if (origin.Scheme != "http" || !origin.IsLoopback || origin.AbsolutePath != "/" ||
-                        origin.UserInfo.Length != 0 || origin.Query.Length != 0 || origin.Fragment.Length != 0)
-                        throw new InvalidDataException("Dev plugin must use a local HTTP origin.");
+                    var origin = LocalOrigin(webOrigin);
                     catalog.Development.Add(new(id, item["Name"] ?? id, "0.1.0", RuntimeVersion,
                         new Uri(origin, "/src/index.ts").AbsoluteUri, [], new Uri(origin, "/@vite/client").AbsoluteUri));
                 }
             }
         }
         return catalog;
+    }
+
+    private static Uri LocalOrigin(string value)
+    {
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var origin) ||
+            origin.Scheme != "http" || !origin.IsLoopback || origin.AbsolutePath != "/" ||
+            origin.UserInfo.Length != 0 || origin.Query.Length != 0 || origin.Fragment.Length != 0)
+            throw new InvalidDataException("Dev plugin must use a local HTTP origin.");
+        return origin;
+    }
+
+    private void DiscoverFrontends(string hostRoot, Uri origin)
+    {
+        var plugins = Path.GetFullPath("../plugins", hostRoot);
+        if (!Directory.Exists(plugins)) return;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var client = new Uri(origin, "/@vite/client").AbsoluteUri;
+        foreach (var dir in Directory.EnumerateDirectories(plugins).Order())
+        {
+            var file = Path.Combine(dir, "plugin.json");
+            if (!File.Exists(file) || !File.Exists(Path.Combine(dir, "frontend", "src", "index.ts"))) continue;
+            var manifest = JsonSerializer.Deserialize<PluginManifest>(File.ReadAllText(file), JsonSerializerOptions.Web)
+                ?? throw new InvalidDataException($"Empty manifest: {file}");
+            ValidateExternalId(manifest.Id);
+            if (!ids.Add(manifest.Id) || manifest.RuntimeVersion != RuntimeVersion)
+                throw new InvalidDataException($"Duplicate or incompatible development plugin: {file}");
+            var folder = Uri.EscapeDataString(Path.GetFileName(dir));
+            var entry = new Uri(origin, $"/{folder}/frontend/src/index.ts");
+            Development.Add(new(manifest.Id, manifest.Name, manifest.Version, manifest.RuntimeVersion,
+                entry.AbsoluteUri, [], client));
+        }
     }
 
     internal IEnumerable<string> ServerAssemblies

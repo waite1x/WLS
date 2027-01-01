@@ -30,13 +30,9 @@ npm install
 npm run dev
 ```
 
-This builds the host and every plugin backend in Debug mode, stages the plugins beside the host assembly, and runs the host at `http://localhost:5080`. In a second terminal, start the included plugin's Vite server with HMR:
+Open `http://localhost:5080/app/plugins/wls-example/home`. The command starts the host and one shared Vite server for all plugin frontends. Configure its origin once in `host/appsettings.Development.json` under `Wls:PluginDevServer` (default `http://localhost:5173`). For F5 or `npm run dev:host`, start `npm run dev:plugins` separately. Set `WLS_HOST` if the host uses another URL.
 
-```bash
-npm run dev --workspace @wls-dev/wls-example
-```
-
-The included plugin lives in `plugins/wls-example/`. Its backend project is `WlsAppTemplate.Sample.csproj` and hyphens become underscores in the C# namespace and assembly name. The Development settings already point this plugin to `http://localhost:5173`, so frontend changes are served by Vite without rebuilding the plugin. For plugins created later with `wls-plugin`, add their ID, name and Vite origin to `Wls:DevelopmentPlugins` in `host/appsettings.Development.json`, then start their workspace's `dev` script. Give each concurrently running Vite server a unique `WLS_PLUGIN_PORT` and use the same port in its origin.
+The server discovers `plugins/*/frontend/src/index.ts` alongside each plugin manifest at startup. After adding plugins, run `npm install` and restart. Shared development uses the app-level Vite settings. Individual Vite configs still control production builds.
 
 ## Add plugins
 

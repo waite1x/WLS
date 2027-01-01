@@ -20,20 +20,10 @@ From the repository root, install dependencies and start the development host:
 
 ```bash
 npm ci
-npm run dev:host
+npm run dev
 ```
 
-The host project automatically builds the Orders backend and stages the plugin under `host/bin/Debug/net10.0/plugins/orders/`. The host is available at <http://localhost:5080/app/>. Open <http://localhost:5080/app/plugins/orders/list> for the Orders plugin.
-
-The default development configuration requires the Orders Vite server. Start it in a second terminal from the repository root before opening the plugin.
-
-```bash
-npm run dev:plugin
-```
-
-After editing platform frontend sources in `src/app`, run `npm run build:app` and restart the host.
-
-The Development settings route the `orders` plugin to `http://localhost:5173`, so changes to its Vue and TypeScript files appear without rebuilding the plugin.
+Open <http://localhost:5080/app/plugins/orders/list>. All plugin frontends share one Vite server. With F5, run `npm run dev:plugins` once after starting the host. Configure the shared origin in `host/appsettings.Development.json` under `Wls:PluginDevServer`. Restart after adding plugins. After editing platform sources in `src/app`, run `npm run build:app` and restart the host.
 
 To create a production publish directory, run `npm run build` from the repository root. It builds the platform runtime, publishes this host, and stages the Orders plugin under `artifacts/publish/plugins/`.
 

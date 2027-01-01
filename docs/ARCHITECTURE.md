@@ -96,9 +96,10 @@ public sealed class OrdersModule : AbpModule
 ### 4.2 调试方案
 
 - 完整应用模板的 host 项目只引用平台 NuGet；业务插件项目可以独立所在目录或解决方案中构建，无 ProjectReference/Reference。
-- Development 模式由应用的 appsettings.Development.json 指定 Wls:DevelopmentPlugins 中的 Id、ServerAssembly（Debug CLR 程序集的绝对路径或相对 ContentRoot 路径）、Origin（Vite 本地地址）。按插件 ID 覆盖相应的已安装后端或前端，两个字段也可独立使用。
+- Development 模式下，`Wls:PluginDevServer` 为所有源码插件提供共享 Vite 地址。宿主将清单 ID 映射到各目录的 `frontend/src/index.ts`，所有入口共用 `/@vite/client`。
+- 兼容旧配置，应用的 appsettings.Development.json 可通过 Wls:DevelopmentPlugins 按插件 ID 指定 ServerAssembly（Debug CLR 程序集的绝对路径或相对 ContentRoot 路径）。配置共享 PluginDevServer 时，Origin 由共享地址接管。
 - ABP 按准确 DLL 文件路径发现模块；同目录可放匹配的 Portable PDB，IDE 启动应用或附加其 .NET 进程即可调试业务源码。开发日志包含实际程序集路径。修改 C# 后须重新构建插件、重启应用，不支持外部 DLL 的运行时替换与 Hot Reload。
-- Production 模式忽略 DevelopmentPlugins；根据插件 manifest 加载部署的 DLL/ESM。内置 system ID 保留，后端由 WlsPlatformModule 依赖 WlsSystemModule；前端从 NuGet 的 RCL system.js 以同一 SDK 协议注册。
+- Production 模式忽略 PluginDevServer 和 DevelopmentPlugins；根据插件 manifest 加载部署的 DLL/ESM。内置 system ID 保留，后端由 WlsPlatformModule 依赖 WlsSystemModule；前端从 NuGet 的 RCL system.js 以同一 SDK 协议注册。
 - 示例插件没有额外私有程序集依赖；实际依赖复杂时须实现严格的程序集路径解析、版本处理，必要时使用专门的 AssemblyLoadContext。不应同时将多份 ABP/Core/平台程序集放入插件目录。
 
 ### 4.3 API

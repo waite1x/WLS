@@ -9,5 +9,5 @@ if (projects.length !== 1) throw new Error(`Expected one host project in ${hostD
 export const hostPath = join(hostDirectory, projects[0])
 
 export function run(program, args) {
-  execFileSync(program, args, { cwd: root, stdio: 'inherit' })
+  execFileSync(program, args, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' })
 }

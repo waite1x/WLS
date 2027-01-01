@@ -48,7 +48,9 @@ dotnet WlsSampleApp.Host.dll --urls http://localhost:5080
 
 ## 在同一个宿主中调试插件
 
-在仓库根目录执行 `npm ci`。先运行 `npm run dev:host` 或按 VS Code 的 F5 启动宿主。等宿主开始监听 5080 端口后，在另一个终端运行 `npm run dev:plugin`。Vite 启动时会向宿主请求共享运行时清单。开发构建会在缺少平台前端入口时自动构建资源。修改 `src/app` 后运行 `npm run build:app` 并重启宿主。使用其他 IDE 时，首次打开 `src/backend/WLS.slnx` 前先运行 `npm run build:platform`。
+在仓库根目录执行 `npm ci`，然后运行 `npm run dev`。宿主监听 5080，所有插件前端共用一个 Vite 服务。使用 F5 或 `npm run dev:host` 启动后端时，单独运行一次 `npm run dev:plugins` 即可。
+
+开发构建会在缺少平台前端入口时自动构建资源。修改 `src/app` 后运行 `npm run build:app` 并重启宿主。使用其他 IDE 时，首次打开 `src/backend/WLS.slnx` 前先运行 `npm run build:platform`。
 
 Orders 插件的 Debug 输出目录如下。
 
@@ -64,7 +66,7 @@ samples/sample-app/host/bin/Debug/net10.0/plugins/orders/
 
 打开 <http://localhost:5080/app/plugins/orders/list>，在 `OrdersController` 中设置断点。宿主从清单加载后端 DLL。插件项目通过 `plugins/Directory.Build.targets` 自动导入应用根目录的共享构建配置。修改后端代码后重新构建并重启宿主。
 
-示例的 `host/appsettings.Development.json` 已为 Orders 配置 `Wls:DevelopmentPlugins`，前端从 `http://localhost:5173` 加载并支持热更新。只想调试后端时，可移除 Orders 的开发配置条目并重启宿主，使用构建生成的静态前端。
+在 `host/appsettings.Development.json` 中用 `Wls:PluginDevServer` 统一指定 Vite 地址，默认是 `http://localhost:5173`。也可临时运行 `Wls__PluginDevServer=http://localhost:5198 npm run dev`。开发时按 `plugins/*/plugin.json` 和同目录的 `frontend/src/index.ts` 发现插件。新增插件后安装依赖并重启开发命令。只有预编译文件的插件继续使用静态资源。旧配置里的单项 Origin 会由共享地址接管，ServerAssembly 仍可独立用于后端调试。
 
 ## 目录
 
