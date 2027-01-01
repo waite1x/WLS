@@ -7,6 +7,8 @@ if (assets.some(file => !existsSync(`src/backend/WLS.Platform/wwwroot/${file}`))
   execFileSync(process.execPath, ['scripts/build-app.mjs'], { stdio: 'inherit' })
 }
 
-execFileSync('dotnet', ['build', 'samples/sample-app/host/WlsSampleApp.Host.csproj', '-c', 'Debug'], {
+execFileSync(process.execPath, [
+  'node_modules/@wls-dev/cli/bin/wls.mjs', 'dev:build', '--app', 'samples/sample-app'
+], {
   stdio: 'inherit'
 })

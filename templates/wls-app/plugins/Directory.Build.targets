@@ -1,3 +1,4 @@
 <Project>
-  <Import Project="../WlsAppTemplate.Plugin.targets" />
+  <PropertyGroup><WlsAppRoot>$(MSBuildThisFileDirectory)..</WlsAppRoot></PropertyGroup>
+  <Import Project="../node_modules/@wls-dev/cli/build/Wls.Plugin.targets" />
 </Project>

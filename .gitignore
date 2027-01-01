@@ -1,5 +1,7 @@
 node_modules/
 **/bin/
+!src/app/packages/cli/bin/
+!src/app/packages/cli/bin/wls.mjs
 **/obj/
 artifacts/
 .DS_Store

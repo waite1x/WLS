@@ -8,7 +8,7 @@ execFileSync('dotnet', ['pack', 'src/backend/WLS.Platform/WLS.Platform.csproj', 
   stdio: 'inherit'
 })
 rmSync('artifacts/packages/wls.platform/0.1.0', { recursive: true, force: true })
-for (const name of ['sdk', 'ui', 'vite-plugin']) {
+for (const name of ['sdk', 'ui', 'vite-plugin', 'cli']) {
   execFileSync('npm', ['pack', `./src/app/packages/${name}`, '--pack-destination', 'artifacts/npm'], {
     stdio: 'inherit', shell: process.platform === 'win32'
   })

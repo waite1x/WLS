@@ -7,14 +7,13 @@
     "plugins/*/frontend"
   ],
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "build:plugins": "node scripts/build-plugins.mjs",
-    "dev": "node scripts/dev.mjs",
-    "dev:host": "node scripts/dev.mjs --host-only",
-    "dev:plugins": "node scripts/dev.mjs --plugins-only"
+    "build": "wls build",
+    "build:plugins": "wls build:plugins",
+    "dev": "wls dev",
+    "dev:host": "wls dev:host",
+    "dev:plugins": "wls dev:plugins"
   },
   "devDependencies": {
-    "vite": "8.4.6",
-    "@wls-dev/vite-plugin": "0.1.0"
+    "@wls-dev/cli": "^0.1.0"
   }
 }

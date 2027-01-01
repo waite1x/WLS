@@ -1,7 +1,8 @@
 <Project>
-  <!-- The publish script builds plugins separately into its output directory. -->
-  <ItemGroup Condition="'$(WlsBuildPlugins)' != 'false'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../plugins/*/backend/*.csproj"
-                      ReferenceOutputAssembly="false" />
-  </ItemGroup>
+  <PropertyGroup><WlsAppRoot>$(MSBuildThisFileDirectory)..</WlsAppRoot></PropertyGroup>
+  <PropertyGroup>
+    <WlsCliTargets>$(MSBuildThisFileDirectory)../node_modules/@wls-dev/cli/build/Wls.Host.targets</WlsCliTargets>
+    <WlsCliTargets Condition="!Exists('$(WlsCliTargets)')">$(MSBuildThisFileDirectory)../../../node_modules/@wls-dev/cli/build/Wls.Host.targets</WlsCliTargets>
+  </PropertyGroup>
+  <Import Project="$(WlsCliTargets)" />
 </Project>

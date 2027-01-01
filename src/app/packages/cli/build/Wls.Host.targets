@@ -1,0 +1,7 @@
+<Project>
+  <ItemGroup Condition="'$(WlsBuildPlugins)' != 'false'">
+    <ProjectReference Include="$(WlsAppRoot)/plugins/*/backend/*.csproj"
+                      ReferenceOutputAssembly="false"
+                      AdditionalProperties="WlsPluginsDirectory=$(TargetDir)plugins" />
+  </ItemGroup>
+</Project>

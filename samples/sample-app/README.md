@@ -9,10 +9,10 @@ Unlike the distributable template in `templates/wls-app`, this sample references
 - `host/` contains the ASP.NET Core host.
 - `plugins/orders/` contains the Orders full stack plugin.
 - `WlsSampleApp.slnx` includes the host, Orders backend, and WLS.Platform source project.
-- `scripts/` contains the app build and plugin staging scripts.
+- `@wls-dev/cli` provides the shared app build and plugin staging commands.
 
 The Orders plugin replaces the template's basic sample plugin so this app demonstrates a complete backend API and frontend plugin together.
-MSBuild automatically imports `plugins/Directory.Build.targets` for the backend project under `plugins/orders/backend`; that file imports `WlsSampleApp.Plugin.targets` to stage the built plugin.
+MSBuild automatically imports `plugins/Directory.Build.targets` for the backend project under `plugins/orders/backend`; that file imports the plugin staging target shipped with `@wls-dev/cli`.
 
 ## Build and run
 
@@ -27,10 +27,12 @@ Open <http://localhost:5080/app/plugins/orders/list>. All plugin frontends share
 
 To create a production publish directory, run `npm run build` from the repository root. It builds the platform runtime, publishes this host, and stages the Orders plugin under `artifacts/publish/plugins/`.
 
-To build only this application and its included plugin, first run `npm run build:platform` from the repository root, then run from this directory:
+To build only this application and its included plugins, first run `npm run build:platform` from the repository root, then run from this directory:
 
 ```bash
 npm run build
 ```
 
 The standalone app build writes to `artifacts/publish/`. The template source remains under `templates/wls-app` and uses a `WLS.Platform` NuGet reference for generated applications. A prebuilt plugin can be copied directly into `host/bin/Debug/net10.0/plugins/<id>/` for F5 development.
+
+This app declares `@wls-dev/cli` as a development dependency. Run `npm update @wls-dev/cli` to pick up compatible tooling updates, then commit the updated lockfile.
