@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace WLS.Orders.Backend;
+namespace WLS.Orders;
 
 public sealed record Order(int Id, string Name, decimal Amount, string Status);
 public sealed record CreateOrder(string Name, decimal Amount);

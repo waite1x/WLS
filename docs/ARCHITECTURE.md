@@ -56,8 +56,8 @@ Platform 项目单独封装为 NuGet，包含 ASP.NET 集成和已经打包的�
 plugins/orders/
 ├── plugin.json
 ├── server/
-│   ├── WLS.Orders.Backend.dll
-│   └── WLS.Orders.Backend.pdb   # 可选
+│   ├── WLS.Orders.dll
+│   └── WLS.Orders.pdb   # 可选
 └── web/
     ├── index.js
     ├── style.css

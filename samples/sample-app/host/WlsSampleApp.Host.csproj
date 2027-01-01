@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/WLS.Platform/WLS.Platform.csproj" />
+    <ProjectReference Include="../../../src/backend/WLS.Platform/WLS.Platform.csproj" />
     <Content Update="appsettings.json" CopyToPublishDirectory="PreserveNewest" />
     <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
   </ItemGroup>

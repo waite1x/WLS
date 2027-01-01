@@ -41,7 +41,7 @@ dotnet WlsSampleApp.Host.dll --urls http://localhost:5080
 示例宿主直接引用平台项目，便于在此应用中开发和调试平台：
 
 ```xml
-<ProjectReference Include="../../../src/WLS.Platform/WLS.Platform.csproj" />
+<ProjectReference Include="../../../src/backend/WLS.Platform/WLS.Platform.csproj" />
 ```
 
 可分发的 `wls-app` 模板仍使用 `WLS.Platform` NuGet 包。生产只需 ASP.NET Core 10 Runtime，无需 Node.js。订单数据为进程内存，重启恢复初始值。
@@ -54,8 +54,8 @@ dotnet WlsSampleApp.Host.dll --urls http://localhost:5080
 samples/sample-app/host/bin/Debug/net10.0/plugins/orders/
 ├── plugin.json
 ├── server/
-│   ├── WLS.Orders.Backend.dll
-│   └── WLS.Orders.Backend.pdb
+│   ├── WLS.Orders.dll
+│   └── WLS.Orders.pdb
 └── web/
     └── index.js
 ```
@@ -66,14 +66,14 @@ Host 通过清单加载插件，应用配置无需填写 DevelopmentPlugins。�
 
 ```text
 WLS/
-├── src/WLS.Platform/           # ABP Core + 原生 MVC + NuGet/RCL
-├── frontend/
-│   ├── runtime/                # 共享模块多入口构建
-│   ├── host/                   # Vue 宿主、扩展注册及内置 system 插件
-│   └── packages/
-│       ├── sdk/                # 插件 API / 注入服务
-│       ├── ui/                 # WlsPage 公共业务组件
-│       └── vite-plugin/        # 开发共享依赖重定向及 ESM 构建
+├── src/
+│   ├── app/                    # 平台前端源码
+│   │   ├── runtime/            # 共享模块多入口构建
+│   │   ├── host/               # Vue 宿主、扩展注册及内置 system 插件
+│   │   └── packages/           # SDK、公共 UI 与 Vite 插件
+│   └── backend/
+│       ├── WLS.slnx            # 平台与 sample-app 的后端解决方案
+│       └── WLS.Platform/       # ABP Core + 原生 MVC + NuGet/RCL
 ├── templates/
 │   ├── wls-app/                # 完整应用项目模板
 │   └── wls-plugin/             # 生成到现有应用 plugins/ 下的插件模板

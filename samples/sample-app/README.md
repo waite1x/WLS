@@ -2,7 +2,7 @@
 
 This is a complete application project based on the `wls-app` template. It is the repository's development host and the starting point for platform work.
 
-Unlike the distributable template in `templates/wls-app`, this sample references `src/WLS.Platform/WLS.Platform.csproj` directly from the host and Orders plugin backend. Platform changes can be built and debugged in this application without packing and installing a NuGet package.
+Unlike the distributable template in `templates/wls-app`, this sample references `src/backend/WLS.Platform/WLS.Platform.csproj` directly from the host and Orders plugin backend. Platform changes can be built and debugged in this application without packing and installing a NuGet package.
 
 ## Projects
 

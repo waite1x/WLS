@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <ProjectReference Include="../../../../../src/WLS.Platform/WLS.Platform.csproj" />
+    <ProjectReference Include="../../../../../src/backend/WLS.Platform/WLS.Platform.csproj" />
   </ItemGroup>
 </Project>

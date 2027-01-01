@@ -1,4 +1,4 @@
 <Solution>
   <Project Path="host/WlsAppTemplate.Host.csproj" />
-  <Project Path="plugins/sample-plugin/backend/WlsAppTemplate.Sample.Backend.csproj" />
+  <Project Path="plugins/wls-example/backend/WlsAppTemplate.Sample.csproj" />
 </Solution>

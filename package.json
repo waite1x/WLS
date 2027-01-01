@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "workspaces": [
-    "frontend/packages/*",
+    "src/app/packages/*",
     "samples/sample-app/plugins/*/frontend"
   ],
   "scripts": {
@@ -15,7 +15,7 @@
     "check": "vue-tsc --noEmit -p tsconfig.json",
     "build:dev": "node scripts/build-dev.mjs",
     "dev:host": "npm run build:dev && node scripts/run-dev-host.mjs",
-    "build:templates": "dotnet pack eng/WLS.Templates.csproj -c Release -o artifacts/nuget"
+    "build:templates": "dotnet pack packaging/WLS.Templates.csproj -c Release -o artifacts/nuget"
   },
   "dependencies": {
     "@element-plus/icons-vue": "2.3.2",

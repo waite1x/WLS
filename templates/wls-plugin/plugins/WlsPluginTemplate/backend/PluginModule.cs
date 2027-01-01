@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Volo.Abp.Modularity;
 using WLS.Platform;
 
-namespace WlsPluginTemplate.Backend;
+namespace WlsPluginTemplate;
 
 [DependsOn(typeof(WlsPlatformModule))]
 public sealed class PluginModule : AbpModule { }

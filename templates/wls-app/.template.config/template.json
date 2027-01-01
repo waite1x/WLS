@@ -13,9 +13,18 @@
     "pluginId": {
       "type": "parameter",
       "datatype": "string",
-      "description": "Unique lowercase ID for the included sample plugin",
+      "description": "Lowercase plugin ID using letters, digits and hyphens",
       "defaultValue": "sample",
-      "replaces": "wls-example"
+      "replaces": "wls-example",
+      "fileRename": "sample-plugin"
+    },
+    "pluginNamespace": {
+      "type": "derived",
+      "valueSource": "pluginId",
+      "valueTransform": "safe_namespace",
+      "replaces": "Sample",
+      "fileRename": "Sample",
+      "description": "Namespace-safe form of the plugin ID for backend project names"
     }
   },
   "sources": [

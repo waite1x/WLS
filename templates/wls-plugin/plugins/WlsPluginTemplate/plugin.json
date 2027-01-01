@@ -3,6 +3,6 @@
   "name": "WlsPluginTemplate",
   "version": "0.1.0",
   "runtimeVersion": "0.1.0",
-  "server": { "assembly": "WlsPluginTemplate.Backend.dll" },
+  "server": { "assembly": "WlsPluginTemplate.dll" },
   "web": { "entry": "index.js", "styles": [] }
 }

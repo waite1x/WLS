@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Modularity;
 using WLS.Platform;
 
-namespace WLS.Orders.Backend;
+namespace WLS.Orders;
 
 [DependsOn(typeof(WlsPlatformModule))]
 public sealed class OrdersModule : AbpModule

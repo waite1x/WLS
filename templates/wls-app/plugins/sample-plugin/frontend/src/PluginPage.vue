@@ -10,7 +10,7 @@ fetch('/api/plugins/wls-example')
 
 <template>
   <section class="page">
-    <h1>WlsAppTemplate Sample</h1>
+    <h1>WlsAppTemplate Plugin</h1>
     <p>{{ message }}</p>
   </section>
 </template>

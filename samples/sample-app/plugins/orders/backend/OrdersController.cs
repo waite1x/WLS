@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-namespace WLS.Orders.Backend;
+namespace WLS.Orders;
 
 [ApiController]
 [Route("api/orders")]

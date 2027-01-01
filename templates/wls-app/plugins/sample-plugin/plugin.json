@@ -1,8 +1,8 @@
 {
   "id": "wls-example",
-  "name": "WlsAppTemplate Sample",
+  "name": "WlsAppTemplate Plugin",
   "version": "0.1.0",
   "runtimeVersion": "0.1.0",
-  "server": { "assembly": "WlsAppTemplate.Sample.Backend.dll" },
+  "server": { "assembly": "WlsAppTemplate.Sample.dll" },
   "web": { "entry": "index.js", "styles": [] }
 }
