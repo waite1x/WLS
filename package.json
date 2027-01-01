@@ -17,6 +17,10 @@
     "dev:plugin": "npm run dev:plugins",
     "check": "npm run check:cli && vue-tsc --noEmit -p tsconfig.json",
     "check:cli": "npm run check -w @wls-dev/cli",
+    "format": "prettier --write . && npm run format:dotnet",
+    "format:check": "prettier --check . && npm run format:dotnet:check",
+    "format:dotnet": "dotnet format whitespace src/backend/WLS.slnx --no-restore && dotnet format whitespace templates/wls-app --folder && dotnet format whitespace templates/wls-plugin --folder",
+    "format:dotnet:check": "dotnet format whitespace src/backend/WLS.slnx --no-restore --verify-no-changes && dotnet format whitespace templates/wls-app --folder --verify-no-changes && dotnet format whitespace templates/wls-plugin --folder --verify-no-changes",
     "build:dev": "node scripts/build-dev.mjs",
     "dev:host": "npm run build:dev && wls dev:host --app samples/sample-app --no-build",
     "build:templates": "dotnet pack packaging/WLS.Templates.csproj -c Release -o artifacts/nuget"
@@ -29,10 +33,11 @@
     "vue-router": "5.7.7"
   },
   "devDependencies": {
-    "@wls-dev/cli": "0.1.0",
     "@types/node": "^24.0.0",
     "@vitejs/plugin-vue": "6.1.2",
     "@vitejs/plugin-vue-jsx": "5.1.8",
+    "@wls-dev/cli": "0.1.0",
+    "prettier": "3.10.3",
     "typescript": "5.9.3",
     "vite": "8.4.6",
     "vue-tsc": "3.4.5"

@@ -1,4 +1,5 @@
+<?xml version="1.0"?>
 <Solution>
-  <Project Path="host/WlsAppTemplate.Host.csproj" />
-  <Project Path="plugins/wls-example/backend/WlsAppTemplate.Sample.csproj" />
+  <Project Path="host/WlsAppTemplate.Host.csproj"/>
+  <Project Path="plugins/wls-example/backend/WlsAppTemplate.Sample.csproj"/>
 </Solution>

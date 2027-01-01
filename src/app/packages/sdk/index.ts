@@ -1,8 +1,16 @@
 import { inject, type InjectionKey, type Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 
-export interface Menu { id: string; title: string; to: string; order?: number }
-export interface Widget { id: string; component: Component }
+export interface Menu {
+  id: string
+  title: string
+  to: string
+  order?: number
+}
+export interface Widget {
+  id: string
+  component: Component
+}
 export interface Services {
   http: {
     get<T>(path: string): Promise<T>

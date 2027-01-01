@@ -1,8 +1,11 @@
+<?xml version="1.0"?>
 <Project>
-  <PropertyGroup><WlsAppRoot>$(MSBuildThisFileDirectory)..</WlsAppRoot></PropertyGroup>
+  <PropertyGroup>
+    <WlsAppRoot>$(MSBuildThisFileDirectory)..</WlsAppRoot>
+  </PropertyGroup>
   <PropertyGroup>
     <WlsCliTargets>$(MSBuildThisFileDirectory)../node_modules/@wls-dev/cli/build/Wls.Plugin.targets</WlsCliTargets>
     <WlsCliTargets Condition="!Exists('$(WlsCliTargets)')">$(MSBuildThisFileDirectory)../../../node_modules/@wls-dev/cli/build/Wls.Plugin.targets</WlsCliTargets>
   </PropertyGroup>
-  <Import Project="$(WlsCliTargets)" />
+  <Import Project="$(WlsCliTargets)"/>
 </Project>

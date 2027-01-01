@@ -1,7 +1,8 @@
+<?xml version="1.0"?>
 <Solution>
-  <Project Path="WLS.Platform/WLS.Platform.csproj" />
+  <Project Path="WLS.Platform/WLS.Platform.csproj"/>
   <Folder Name="/sample-app/">
-    <Project Path="../../samples/sample-app/host/WlsSampleApp.Host.csproj" />
-    <Project Path="../../samples/sample-app/plugins/orders/backend/WLS.Orders.csproj" />
+    <Project Path="../../samples/sample-app/host/WlsSampleApp.Host.csproj"/>
+    <Project Path="../../samples/sample-app/plugins/orders/backend/WLS.Orders.csproj"/>
   </Folder>
 </Solution>

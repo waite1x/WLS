@@ -1,8 +1,6 @@
 import { createRequire } from 'node:module'
 import { basename, dirname, join, resolve } from 'node:path'
-import {
-  copyFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync
-} from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { ProcessRunner } from './processRunner.js'
 import { AppProjectLocator } from './appProjectLocator.js'
 
@@ -20,7 +18,8 @@ export class PluginStager {
 
     const frontend = join(pluginRoot, 'frontend')
     const frontendPackage = join(frontend, 'package.json')
-    if (!existsSync(frontendPackage)) throw new Error(`Missing plugin frontend package: ${frontendPackage}`)
+    if (!existsSync(frontendPackage))
+      throw new Error(`Missing plugin frontend package: ${frontendPackage}`)
     const requireFromFrontend = createRequire(frontendPackage)
     const vite = join(dirname(requireFromFrontend.resolve('vite/package.json')), 'bin', 'vite.js')
     this.processes.run(process.execPath, [vite, 'build'], frontend)
@@ -39,8 +38,9 @@ export class PluginStager {
 
     // 僅更新建置產生的樣式清單，保留插件提供的其他 manifest 設定。
     manifest.web ??= { entry: 'index.js', styles: [] }
-    manifest.web.styles = [...new Set([...(manifest.web.styles ?? []), 'style.css'])]
-      .filter(file => existsSync(join(dist, file)))
+    manifest.web.styles = [...new Set([...(manifest.web.styles ?? []), 'style.css'])].filter(
+      (file) => existsSync(join(dist, file))
+    )
     writeFileSync(join(output, 'plugin.json'), `${JSON.stringify(manifest, null, 2)}\n`)
     console.log(`Plugin staged: ${output}`)
   }

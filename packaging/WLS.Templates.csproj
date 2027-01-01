@@ -1,3 +1,4 @@
+<?xml version="1.0"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>WLS.Templates</PackageId>
@@ -9,8 +10,6 @@
     <Description>WLS complete application and full-stack plugin templates.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="../templates/**/*"
-          Exclude="../templates/wls-app/host/plugins/**;../templates/**/bin/**;../templates/**/obj/**;../templates/**/node_modules/**;../templates/**/dist/**;../templates/**/artifacts/**"
-          Pack="true" PackagePath="content/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="../templates/**/*" Exclude="../templates/wls-app/host/plugins/**;../templates/**/bin/**;../templates/**/obj/**;../templates/**/node_modules/**;../templates/**/dist/**;../templates/**/artifacts/**" Pack="true" PackagePath="content/%(RecursiveDir)%(Filename)%(Extension)"/>
   </ItemGroup>
 </Project>

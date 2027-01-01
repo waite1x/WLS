@@ -1,5 +1,8 @@
 {
-  "id":"orders","name":"订单管理","version":"0.1.0","runtimeVersion":"0.1.0",
-  "server":{"assembly":"WLS.Orders.dll"},
-  "web":{"entry":"index.js","styles":["style.css"]}
+  "id": "orders",
+  "name": "订单管理",
+  "version": "0.1.0",
+  "runtimeVersion": "0.1.0",
+  "server": { "assembly": "WLS.Orders.dll" },
+  "web": { "entry": "index.js", "styles": ["style.css"] }
 }

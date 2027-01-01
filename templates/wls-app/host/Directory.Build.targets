@@ -1,4 +1,7 @@
+<?xml version="1.0"?>
 <Project>
-  <PropertyGroup><WlsAppRoot>$(MSBuildThisFileDirectory)..</WlsAppRoot></PropertyGroup>
-  <Import Project="../node_modules/@wls-dev/cli/build/Wls.Host.targets" />
+  <PropertyGroup>
+    <WlsAppRoot>$(MSBuildThisFileDirectory)..</WlsAppRoot>
+  </PropertyGroup>
+  <Import Project="../node_modules/@wls-dev/cli/build/Wls.Host.targets"/>
 </Project>

@@ -27,13 +27,16 @@ export class PluginDevelopmentServer {
 
     const origin = new URL(configuredOrigin)
     const localHosts = ['localhost', '127.0.0.1', '[::1]']
-    if (origin.protocol !== 'http:' || !localHosts.includes(origin.hostname) ||
-        origin.href !== `${origin.origin}/`) {
+    if (
+      origin.protocol !== 'http:' ||
+      !localHosts.includes(origin.hostname) ||
+      origin.href !== `${origin.origin}/`
+    ) {
       throw new Error('Wls:PluginDevServer requires a local HTTP origin')
     }
 
     const roots = this.projects.getPluginRoots(appRoot)
-    const frontends = roots.filter(root => existsSync(join(root, 'frontend', 'src', 'index.ts')))
+    const frontends = roots.filter((root) => existsSync(join(root, 'frontend', 'src', 'index.ts')))
     if (frontends.length === 0) throw new Error('No plugins/*/frontend/src/index.ts found')
     await this.waitForHost(hostUrl, signal)
 
@@ -49,7 +52,10 @@ export class PluginDevelopmentServer {
       handleHotUpdate({ file, server }) {
         // 宿主只在啟動時註冊路由與選單。重新載入頁面可同步更新已註冊的元件。
         const path = file.replaceAll('\\', '/')
-        if (!frontends.some(root => path.startsWith(root.replaceAll('\\', '/') + '/frontend/src/'))) return
+        if (
+          !frontends.some((root) => path.startsWith(root.replaceAll('\\', '/') + '/frontend/src/'))
+        )
+          return
         if (/\.(css|less|scss|sass|styl)$/i.test(path)) return
         server.ws.send({ type: 'full-reload', path: '*' })
         return []
@@ -81,8 +87,9 @@ export class PluginDevelopmentServer {
     for (let attempt = 0; attempt < 100; attempt++) {
       signal.throwIfAborted()
       const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(1000)])
-      const response = await fetch(new URL('/api/wls/runtime', hostUrl), { signal: requestSignal })
-        .catch(() => null)
+      const response = await fetch(new URL('/api/wls/runtime', hostUrl), {
+        signal: requestSignal
+      }).catch(() => null)
       if (response?.ok) return
       if (attempt === 99) throw new Error(`Start the WLS host at ${hostUrl} first`)
       await delay(300, undefined, { signal })

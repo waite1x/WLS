@@ -17,10 +17,11 @@ export class PluginBuildService {
       const plugin = this.projects.getPluginBackend(root, manifest)
       if (!plugin) continue
       // 插件各自建置並由 MSBuild target 暫存，避免將插件組件連結進 host。
-      this.processes.run('dotnet', [
-        'build', plugin.projectPath, '-c', configuration,
-        `-p:WlsPluginsDirectory=${output}`
-      ], appRoot)
+      this.processes.run(
+        'dotnet',
+        ['build', plugin.projectPath, '-c', configuration, `-p:WlsPluginsDirectory=${output}`],
+        appRoot
+      )
     }
   }
 }

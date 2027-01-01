@@ -3,9 +3,13 @@ import { ref } from 'vue'
 
 const message = ref('Loading plugin API...')
 fetch('/api/plugins/wls-example')
-  .then(response => response.json())
-  .then(result => { message.value = result.message })
-  .catch(() => { message.value = 'The plugin API is unavailable.' })
+  .then((response) => response.json())
+  .then((result) => {
+    message.value = result.message
+  })
+  .catch(() => {
+    message.value = 'The plugin API is unavailable.'
+  })
 </script>
 
 <template>
@@ -16,5 +20,7 @@ fetch('/api/plugins/wls-example')
 </template>
 
 <style scoped>
-.page { padding: 24px; }
+.page {
+  padding: 24px;
+}
 </style>

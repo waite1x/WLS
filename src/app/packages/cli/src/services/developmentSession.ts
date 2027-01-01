@@ -16,8 +16,11 @@ function getHostUrl(appRoot: string): string {
       profiles?: Record<string, { commandName: string; applicationUrl?: string }>
     }
     // 與 dotnet run 使用相同的專案設定，讓 Vite 與瀏覽器連到同一個宿主。
-    const profile = Object.values(settings.profiles ?? {}).find(p => p.commandName === 'Project')
-    const url = profile?.applicationUrl?.split(';').map(value => value.trim()).find(value => value.startsWith('http://'))
+    const profile = Object.values(settings.profiles ?? {}).find((p) => p.commandName === 'Project')
+    const url = profile?.applicationUrl
+      ?.split(';')
+      .map((value) => value.trim())
+      .find((value) => value.startsWith('http://'))
     if (url) return url
   }
   return 'http://localhost:5080'
@@ -37,7 +40,9 @@ export class DevelopmentSession {
     let viteClose: Promise<void> | undefined
     let stopping = false
     let resolveStopped: () => void = () => undefined
-    const stopped = new Promise<void>(resolveStop => { resolveStopped = resolveStop })
+    const stopped = new Promise<void>((resolveStop) => {
+      resolveStopped = resolveStop
+    })
     const abort = new AbortController()
     const closeVite = (): Promise<void> => {
       if (!vite) return Promise.resolve()
@@ -70,11 +75,7 @@ export class DevelopmentSession {
         host.on('error', onHostError)
       }
       if (mode !== 'dev:host') {
-        vite = await this.pluginServer.start(
-          appRoot,
-          hostUrl,
-          abort.signal
-        )
+        vite = await this.pluginServer.start(appRoot, hostUrl, abort.signal)
       }
       if (!stopping) console.log('WLS app:', new URL('/app/', hostUrl).href)
       if (stopping) await closeVite()
@@ -97,9 +98,11 @@ export class DevelopmentSession {
   private startHost(appRoot: string, shouldBuild: boolean, hostUrl: string): ChildProcess {
     const project = this.projects.getHostProject(appRoot)
     if (shouldBuild) this.processes.run('dotnet', ['build', project, '-c', 'Debug'], appRoot)
-    return this.processes.start('dotnet', [
-      'run', '--no-build', '--project', project,
-      '--urls', hostUrl
-    ], join(appRoot, 'host'), { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development' })
+    return this.processes.start(
+      'dotnet',
+      ['run', '--no-build', '--project', project, '--urls', hostUrl],
+      join(appRoot, 'host'),
+      { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development' }
+    )
   }
 }

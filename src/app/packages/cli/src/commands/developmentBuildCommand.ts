@@ -11,8 +11,10 @@ export class DevelopmentBuildCommand implements CliCommand {
   ) {}
 
   execute({ options }: CliInvocation): void {
-    this.processes.run('dotnet', [
-      'build', this.projects.getHostProject(options.appRoot), '-c', 'Debug'
-    ], options.appRoot)
+    this.processes.run(
+      'dotnet',
+      ['build', this.projects.getHostProject(options.appRoot), '-c', 'Debug'],
+      options.appRoot
+    )
   }
 }

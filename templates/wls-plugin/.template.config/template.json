@@ -15,10 +15,19 @@
       "replaces": "wls-example"
     }
   },
-  "sources": [{
-    "source": "plugins",
-    "target": "plugins",
-    "include": ["**/*", "**/.gitignore"],
-    "exclude": ["**/.template.config/**", "**/bin/**", "**/obj/**", "**/node_modules/**", "**/dist/**", "**/artifacts/**"]
-  }]
+  "sources": [
+    {
+      "source": "plugins",
+      "target": "plugins",
+      "include": ["**/*", "**/.gitignore"],
+      "exclude": [
+        "**/.template.config/**",
+        "**/bin/**",
+        "**/obj/**",
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/artifacts/**"
+      ]
+    }
+  ]
 }

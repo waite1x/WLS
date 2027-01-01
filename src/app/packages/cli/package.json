@@ -6,7 +6,12 @@
   "bin": {
     "wls": "bin/wls.mjs"
   },
-  "files": ["bin", "dist", "build", "README.md"],
+  "files": [
+    "bin",
+    "dist",
+    "build",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",

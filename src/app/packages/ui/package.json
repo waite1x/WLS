@@ -1,6 +1,19 @@
 {
-  "name": "@wls-dev/ui", "version": "0.1.0", "type": "module",
-  "exports": { ".": { "types": "./index.ts", "import": "./index.ts" } },
-  "files": ["index.ts", "WlsPage.vue"],
-  "peerDependencies": {"vue":"3.5.48", "element-plus":"2.14.10"}
+  "name": "@wls-dev/ui",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "import": "./index.ts"
+    }
+  },
+  "files": [
+    "index.ts",
+    "WlsPage.vue"
+  ],
+  "peerDependencies": {
+    "vue": "3.5.48",
+    "element-plus": "2.14.10"
+  }
 }

@@ -13,9 +13,9 @@ export class BuildPluginsCommand implements CliCommand {
 
   execute({ options }: CliInvocation): void {
     const framework = this.projects.getTargetFramework(options.appRoot)
-    const output = options.output ?? join(
-      options.appRoot, 'host', 'bin', options.configuration, framework, 'plugins'
-    )
+    const output =
+      options.output ??
+      join(options.appRoot, 'host', 'bin', options.configuration, framework, 'plugins')
     this.plugins.buildAll(options.appRoot, options.configuration, output)
   }
 }

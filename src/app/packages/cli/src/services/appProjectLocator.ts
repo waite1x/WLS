@@ -7,7 +7,7 @@ const pluginIdPattern = /^[a-z][a-z0-9-]{0,63}$/
 export class AppProjectLocator {
   getHostProject(appRoot: string): string {
     const hostDirectory = join(appRoot, 'host')
-    const projects = readdirSync(hostDirectory).filter(file => file.endsWith('.csproj'))
+    const projects = readdirSync(hostDirectory).filter((file) => file.endsWith('.csproj'))
     if (projects.length !== 1) {
       throw new Error(`Expected one host project in ${hostDirectory}, found ${projects.length}`)
     }
@@ -25,9 +25,9 @@ export class AppProjectLocator {
     const pluginsDirectory = join(appRoot, 'plugins')
     if (!existsSync(pluginsDirectory)) return []
     return readdirSync(pluginsDirectory, { withFileTypes: true })
-      .filter(entry => entry.isDirectory())
-      .map(entry => join(pluginsDirectory, entry.name))
-      .filter(root => existsSync(join(root, 'plugin.json')))
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => join(pluginsDirectory, entry.name))
+      .filter((root) => existsSync(join(root, 'plugin.json')))
       .sort()
   }
 
@@ -38,14 +38,17 @@ export class AppProjectLocator {
     return manifest
   }
 
-  getPluginBackend(pluginRoot: string, manifest = this.getPluginManifest(pluginRoot)):
-    PluginBackendProject | undefined {
+  getPluginBackend(
+    pluginRoot: string,
+    manifest = this.getPluginManifest(pluginRoot)
+  ): PluginBackendProject | undefined {
     const assembly = manifest.server?.assembly
     if (!assembly) return undefined
 
     const backendDirectory = join(pluginRoot, 'backend')
-    const project = readdirSync(backendDirectory).find(file =>
-      file.endsWith('.csproj') && file.replace(/\.csproj$/, '.dll') === assembly)
+    const project = readdirSync(backendDirectory).find(
+      (file) => file.endsWith('.csproj') && file.replace(/\.csproj$/, '.dll') === assembly
+    )
     if (!project) {
       throw new Error(`No backend project matching ${assembly} in ${backendDirectory}`)
     }

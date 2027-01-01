@@ -5,7 +5,9 @@ import { useWls } from '@wls-dev/sdk'
 
 const { http } = useWls()
 const info = ref<{ version: string; runtimeVersion: string; builtIn: boolean }>()
-onMounted(async () => { info.value = await http.get('/api/wls/system') })
+onMounted(async () => {
+  info.value = await http.get('/api/wls/system')
+})
 </script>
 <template>
   <WlsPage title="系统信息" description="平台 NuGet 内置模块">
