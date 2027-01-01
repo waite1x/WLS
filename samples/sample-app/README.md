@@ -20,17 +20,18 @@ From the repository root, install dependencies and start the development host:
 
 ```bash
 npm ci
-npm run build:platform
 npm run dev:host
 ```
 
 The host project automatically builds the Orders backend and stages the plugin under `host/bin/Debug/net10.0/plugins/orders/`. The host is available at <http://localhost:5080/app/>. Open <http://localhost:5080/app/plugins/orders/list> for the Orders plugin.
 
-For frontend hot reload, keep the host running and start the Orders Vite server in a second terminal from the repository root:
+The default development configuration requires the Orders Vite server. Start it in a second terminal from the repository root before opening the plugin.
 
 ```bash
-npm run dev --workspace @wls-dev/orders-plugin
+npm run dev:plugin
 ```
+
+After editing platform frontend sources in `src/app`, run `npm run build:app` and restart the host.
 
 The Development settings route the `orders` plugin to `http://localhost:5173`, so changes to its Vue and TypeScript files appear without rebuilding the plugin.
 

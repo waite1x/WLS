@@ -16,7 +16,7 @@
       "description": "Lowercase plugin ID using letters, digits and hyphens",
       "defaultValue": "sample",
       "replaces": "wls-example",
-      "fileRename": "sample-plugin"
+      "fileRename": "wls-example"
     },
     "pluginNamespace": {
       "type": "derived",

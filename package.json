@@ -8,6 +8,7 @@
     "samples/sample-app/plugins/*/frontend"
   ],
   "scripts": {
+    "build:app": "node scripts/build-app.mjs",
     "build:platform": "node scripts/build-platform.mjs",
     "build:plugin": "npm run build -w @wls-dev/orders-plugin",
     "build": "node scripts/build-all.mjs",

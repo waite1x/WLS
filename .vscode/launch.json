@@ -2,12 +2,12 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "WLS DemoHost (external plugin Debug DLL)",
+      "name": "WLS Sample App",
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-wls-development",
-      "program": "${workspaceFolder}/templates/WLS.DemoHost/bin/Debug/net10.0/WLS.DemoHost.dll",
-      "cwd": "${workspaceFolder}/templates/WLS.DemoHost",
+      "program": "${workspaceFolder}/samples/sample-app/host/bin/Debug/net10.0/WlsSampleApp.Host.dll",
+      "cwd": "${workspaceFolder}/samples/sample-app/host",
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ASPNETCORE_URLS": "http://localhost:5080"

@@ -48,7 +48,9 @@ dotnet WlsSampleApp.Host.dll --urls http://localhost:5080
 
 ## 在同一个宿主中调试插件
 
-首次运行 `npm ci` 和 `npm run build:platform`，随后运行 `npm run dev:host`，或使用 IDE 调试 `samples/sample-app` 中的宿主。Debug 构建脚本会构建 Orders 插件，插件项目输出到以下目录：
+在仓库根目录执行 `npm ci`。先运行 `npm run dev:host` 或按 VS Code 的 F5 启动宿主。等宿主开始监听 5080 端口后，在另一个终端运行 `npm run dev:plugin`。Vite 启动时会向宿主请求共享运行时清单。开发构建会在缺少平台前端入口时自动构建资源。修改 `src/app` 后运行 `npm run build:app` 并重启宿主。使用其他 IDE 时，首次打开 `src/backend/WLS.slnx` 前先运行 `npm run build:platform`。
+
+Orders 插件的 Debug 输出目录如下。
 
 ```text
 samples/sample-app/host/bin/Debug/net10.0/plugins/orders/
@@ -60,7 +62,9 @@ samples/sample-app/host/bin/Debug/net10.0/plugins/orders/
     └── index.js
 ```
 
-Host 通过清单加载插件，应用配置无需填写 DevelopmentPlugins。打开 <http://localhost:5080/app/plugins/orders/list>，在 OrdersController 中设置断点。插件后端位于 `samples/sample-app/plugins/orders/backend`。MSBuild 会自动向上查找并导入 `samples/sample-app/plugins/Directory.Build.targets`，所以项目文件无需手写 Import；该文件再导入 app 根目录的共享 staging targets。后端修改后重新构建并重启宿主，前端修改后重新构建并刷新页面。前端资源由插件的 Vite 构建生成。
+打开 <http://localhost:5080/app/plugins/orders/list>，在 `OrdersController` 中设置断点。宿主从清单加载后端 DLL。插件项目通过 `plugins/Directory.Build.targets` 自动导入应用根目录的共享构建配置。修改后端代码后重新构建并重启宿主。
+
+示例的 `host/appsettings.Development.json` 已为 Orders 配置 `Wls:DevelopmentPlugins`，前端从 `http://localhost:5173` 加载并支持热更新。只想调试后端时，可移除 Orders 的开发配置条目并重启宿主，使用构建生成的静态前端。
 
 ## 目录
 
@@ -79,7 +83,8 @@ WLS/
 │   └── wls-plugin/             # 生成到现有应用 plugins/ 下的插件模板
 ├── samples/
 │   └── sample-app/             # 完整应用示例、Orders 插件与平台开发宿主
-├── scripts/                    # 跨平台构建和测试
+├── packaging/                  # 模板 NuGet 打包项目
+├── scripts/                    # 平台构建和开发脚本
 ├── docs/ARCHITECTURE.md         # 前后端完整技术方案
 └── .github/workflows/ci.yml
 ```

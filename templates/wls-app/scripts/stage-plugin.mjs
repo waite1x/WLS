@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 
 const [projectRoot, assembly, pluginsDirectory] = process.argv.slice(2)
 const manifest = JSON.parse(readFileSync(join(projectRoot, 'plugin.json'), 'utf8'))
-if (!/^[a-z][a-z0-9-]{0,63}$/.test(manifest.id)) throw new Error('Invalid plugin ID')
+if (!/^[a-z][a-z0-9-]{0,63}$/.test(manifest.id) || manifest.id === 'system') throw new Error('Invalid plugin ID')
 if (manifest.server.assembly !== basename(assembly)) throw new Error('Plugin manifest assembly does not match the build output')
 
 const frontend = join(projectRoot, 'frontend')

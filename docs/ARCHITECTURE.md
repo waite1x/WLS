@@ -157,7 +157,7 @@ Vue SFC 可直接使用全局 Element Plus；复杂渲染场景采用 TSX。订�
 ```mermaid
 sequenceDiagram
   participant Browser
-  participant ASP as ASP.NET DemoHost
+  participant ASP as ASP.NET WlsSampleApp.Host
   participant Vite
   Browser->>ASP: /app/ (HTML + Import Map)
   Browser->>ASP: shared Runtime ESM
@@ -189,7 +189,7 @@ Vite 配置从宿主 Runtime API 获取实际模块 URL，经 resolveId 将开�
 - 插件 Vue 业务产物不携带重复 Vue / Element Plus。
 - 前端路由自动注册，URL 刷新可用，插件样式正确加载。
 - 订单新增、审核、刷新成功。
-- 同一 DemoHost 动态加载外部 Debug DLL，PDB 在插件输出目录，内置插件与业务插件同时可用；Vite HMR 时宿主不重新编译。
+- 同一 WlsSampleApp.Host 动态加载外部 Debug DLL，PDB 在插件输出目录，内置插件与业务插件同时可用；Vite HMR 时宿主不重新编译。
 - 生产无需 Node.js；未安装插件时仍可运行宿主。
 - DLL 静态资源访问及缺失 JS 资源返回 404。
 

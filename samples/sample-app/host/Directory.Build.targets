@@ -1,7 +1,7 @@
 <Project>
-  <ItemGroup>
+  <!-- The publish script builds plugins separately into its output directory. -->
+  <ItemGroup Condition="'$(WlsBuildPlugins)' != 'false'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)../plugins/*/backend/*.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="WlsPluginsDirectory=$(TargetDir)plugins" />
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

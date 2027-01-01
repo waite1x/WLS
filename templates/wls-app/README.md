@@ -36,7 +36,7 @@ This builds the host and every plugin backend in Debug mode, stages the plugins 
 npm run dev --workspace @wls-dev/wls-example
 ```
 
-The template replaces `wls-example` with the plugin ID selected at template creation. The plugin directory and backend project name follow that ID; hyphens become underscores in the C# namespace and assembly name. The Development settings already point this plugin to `http://localhost:5173`, so frontend changes are served by Vite without rebuilding the plugin. For plugins created later with `wls-plugin`, add their ID, name and Vite origin to `Wls:DevelopmentPlugins` in `host/appsettings.Development.json`, then start their workspace's `dev` script. Give each concurrently running Vite server a unique `WLS_PLUGIN_PORT` and use the same port in its origin.
+The included plugin lives in `plugins/wls-example/`. Its backend project is `WlsAppTemplate.Sample.csproj` and hyphens become underscores in the C# namespace and assembly name. The Development settings already point this plugin to `http://localhost:5173`, so frontend changes are served by Vite without rebuilding the plugin. For plugins created later with `wls-plugin`, add their ID, name and Vite origin to `Wls:DevelopmentPlugins` in `host/appsettings.Development.json`, then start their workspace's `dev` script. Give each concurrently running Vite server a unique `WLS_PLUGIN_PORT` and use the same port in its origin.
 
 ## Add plugins
 

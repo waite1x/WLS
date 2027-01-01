@@ -2,8 +2,9 @@ node_modules/
 **/bin/
 **/obj/
 artifacts/
-templates/WLS.DemoHost/plugins/
-src/WLS.Platform/wwwroot/
+.DS_Store
+/src/backend/WLS.Platform/wwwroot/host/
+/src/backend/WLS.Platform/wwwroot/runtime/
 **/dist/
 *.user
 *.suo
