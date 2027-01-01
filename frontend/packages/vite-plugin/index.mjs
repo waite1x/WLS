@@ -1,6 +1,6 @@
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
-export const shared = ['vue','vue-router','pinia','element-plus','@element-plus/icons-vue','@wls/sdk','@wls/ui']
+export const shared = ['vue','vue-router','pinia','element-plus','@element-plus/icons-vue','@wls-dev/sdk','@wls-dev/ui']
 const isInternal = id => shared.some(name => id.startsWith(name + '/'))
 export function wlsPlugin({ host = 'http://localhost:5080', port = 5173, outDir = 'dist' } = {}) {
   let urls = {}

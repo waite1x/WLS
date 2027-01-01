@@ -1,4 +1,4 @@
-import type { Menu, Widget, WlsPlugin } from '@wls/sdk'
+import type { Menu, Widget, WlsPlugin } from '@wls-dev/sdk'
 import type { RouteRecordRaw } from 'vue-router'
 import { ref } from 'vue'
 import { ElButton } from 'element-plus'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useWls } from '@wls/sdk'
+import { useWls } from '@wls-dev/sdk'
 import { ref, onMounted } from 'vue'
 const {http}=useWls()
 const count=ref<number|null>(null)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { WlsPage } from '@wls/ui'
-import { useWls } from '@wls/sdk'
+import { WlsPage } from '@wls-dev/ui'
+import { useWls } from '@wls-dev/sdk'
 
 const { http } = useWls()
 const info = ref<{ version: string; runtimeVersion: string; builtIn: boolean }>()

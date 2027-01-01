@@ -3,8 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus, Refresh } from '@element-plus/icons-vue'
 import { defineStore } from 'pinia'
-import { WlsPage } from '@wls/ui'
-import { useWls } from '@wls/sdk'
+import { WlsPage } from '@wls-dev/ui'
+import { useWls } from '@wls-dev/sdk'
 import StatusCell from './StatusCell'
 interface Order { id:number; name:string; amount:number; status:string }
 const useOrders=defineStore('wls:orders',()=>{const items=ref<Order[]>([]);return {items}})

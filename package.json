@@ -9,9 +9,9 @@
   ],
   "scripts": {
     "build:platform": "node scripts/build-platform.mjs",
-    "build:plugin": "npm run build -w @wls/orders-plugin",
+    "build:plugin": "npm run build -w @wls-dev/orders-plugin",
     "build": "node scripts/build-all.mjs",
-    "dev:plugin": "npm run dev -w @wls/orders-plugin",
+    "dev:plugin": "npm run dev -w @wls-dev/orders-plugin",
     "check": "vue-tsc --noEmit -p tsconfig.json",
     "build:dev": "node scripts/build-dev.mjs",
     "dev:host": "npm run build:dev && node scripts/run-dev-host.mjs",

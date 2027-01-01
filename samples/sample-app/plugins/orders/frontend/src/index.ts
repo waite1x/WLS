@@ -1,4 +1,4 @@
-import { definePlugin } from '@wls/sdk'
+import { definePlugin } from '@wls-dev/sdk'
 import { ref } from 'vue'
 import { ElButton } from 'element-plus'
 import OrdersWidget from './OrdersWidget.vue'

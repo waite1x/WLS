@@ -112,6 +112,8 @@ npm run build
 
 模板包提供两个项目模板：`wls-app` 会创建完整应用目录，包含 host、示例插件、解决方案、NuGet/npm 配置和完整构建脚本；在应用目录运行 `wls-plugin` 会把插件项目创建到 `plugins/<项目名>/`，并由应用根目录的构建脚本统一构建和部署。仓库演示和后续平台开发使用 `samples/sample-app`，模板源保留在 `templates/wls-app`。
 
+在仓库根目录运行：
+
 ```bash
 npm run build:platform
 npm run build:templates
@@ -120,6 +122,8 @@ dotnet new wls-app -n Acme.App -o /path/to/Acme.App --pluginId sample
 cd /path/to/Acme.App
 dotnet new wls-plugin -n Acme.Inventory --pluginId inventory
 ```
+
+如果此前安装过同 ID 的旧模板包，先运行 `dotnet new uninstall WLS.Templates`，再安装刚生成的 nupkg。
 
 完整应用的根目录提供构建和开发脚本：
 
@@ -133,6 +137,6 @@ cd artifacts/publish
 dotnet Acme.App.Host.dll --urls http://localhost:5080
 ```
 
-`wls-plugin` 在当前应用目录下生成 `plugins/<项目名>/`。`npm run build` 发布 host、构建 `plugins/*/backend` 下所有插件，并将插件前后端产物放进发布目录。`npm run dev` 则在本机 Debug 构建 host 和插件后启动应用。生成项目的 NuGet 源需能找到 `WLS.Platform`；需要私有源时，将它加入生成目录中的 `NuGet.Config`。前端从发布了 WLS SDK 的 npm 源执行 `npm install`。使用本地构建产物时，在生成应用根目录执行 `npm install --no-save /path/to/wls-sdk-0.1.0.tgz /path/to/wls-ui-0.1.0.tgz /path/to/wls-vite-plugin-0.1.0.tgz`，三个包位于 `artifacts/npm`。
+`wls-plugin` 在当前应用目录下生成 `plugins/<项目名>/`。`npm run build` 发布 host、构建 `plugins/*/backend` 下所有插件，并将插件前后端产物放进发布目录。`npm run dev` 则在本机 Debug 构建 host 和插件后启动应用。生成项目的 NuGet 源需能找到 `WLS.Platform`；需要私有源时，将它加入生成目录中的 `NuGet.Config`。前端从发布了 WLS SDK 的 npm 源执行 `npm install`。使用本地构建产物时，在生成应用根目录执行 `npm install --no-save /path/to/wls-dev-sdk-0.1.0.tgz /path/to/wls-dev-ui-0.1.0.tgz /path/to/wls-dev-vite-plugin-0.1.0.tgz`，三个包位于 `artifacts/npm`。
 
 应用根目录下的 `Acme.App.Plugin.targets` 由 `plugins/Directory.Build.targets` 自动导入，为示例插件和新增插件执行 staging。host 的 `Directory.Build.targets` 会自动引用 `plugins/*/backend/*.csproj` 作为 build-only 项目引用；直接 F5 启动 host 即可构建并调试这些插件。插件产物进入 `host/bin/<Configuration>/<TargetFramework>/plugins/<插件ID>/`，也可以把完整的预构建插件目录放到该运行目录。发布脚本通过 `WlsPluginsDirectory` 指定发布目录。使用本地 SDK tarball 时，按上面的命令在应用根目录安装依赖。在 host 项目启动后，打开 `/app/plugins/inventory/home`。宿主扫描运行目录下的插件。模板包、平台 NuGet 和 SDK 的示例版本是 0.1.0。

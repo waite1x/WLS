@@ -1,4 +1,4 @@
-import { definePlugin } from '@wls/sdk'
+import { definePlugin } from '@wls-dev/sdk'
 
 export default definePlugin({
   setup(ctx) {

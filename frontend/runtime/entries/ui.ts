@@ -1,1 +1,1 @@
-export * from '@wls/ui'
+export * from '@wls-dev/ui'

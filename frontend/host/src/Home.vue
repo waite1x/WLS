@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { WlsPage } from '@wls/ui'
+import { WlsPage } from '@wls-dev/ui'
 import { results, widgets } from './registry'
 </script>
 <template>

@@ -101,8 +101,8 @@ public static class WlsHosting
             ["pinia"] = root + "pinia.js",
             ["element-plus"] = root + "element-plus.js",
             ["@element-plus/icons-vue"] = root + "icons.js",
-            ["@wls/sdk"] = root + "sdk.js",
-            ["@wls/ui"] = root + "ui.js"
+            ["@wls-dev/sdk"] = root + "sdk.js",
+            ["@wls-dev/ui"] = root + "ui.js"
         });
     }
     private sealed record RuntimeManifest(string Version, string Mode, Dictionary<string, string> Imports);

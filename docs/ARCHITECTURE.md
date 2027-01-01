@@ -41,7 +41,7 @@ flowchart TB
 | 前端构建 | Vite Library Mode ESM |
 | 外部模块解析 | 浏览器 Import Map |
 | UI | Element Plus 全局注册 + 显式导入 |
-| SDK | @wls/sdk、@wls/ui、@wls/vite-plugin |
+| SDK | @wls-dev/sdk、@wls-dev/ui、@wls-dev/vite-plugin |
 | 开发调试 | 同一应用启动项目 + 配置式 Debug DLL/PDB，Vite 插件源码 |
 | 发布 | 预编译静态资源与 DLL，不需要 Node.js |
 | 生命周期 | 服务器启动、页面启动；更新后重启 |
@@ -126,8 +126,8 @@ Vue 使用官方 browser runtime ESM 构建；其他公共库通过多入口构�
     "pinia": "/_content/WLS.Platform/runtime/production/pinia.js",
     "element-plus": "/_content/WLS.Platform/runtime/production/element-plus.js",
     "@element-plus/icons-vue": "/_content/WLS.Platform/runtime/production/icons.js",
-    "@wls/sdk": "/_content/WLS.Platform/runtime/production/sdk.js",
-    "@wls/ui": "/_content/WLS.Platform/runtime/production/ui.js"
+    "@wls-dev/sdk": "/_content/WLS.Platform/runtime/production/sdk.js",
+    "@wls-dev/ui": "/_content/WLS.Platform/runtime/production/ui.js"
   }
 }
 ```

@@ -10,7 +10,7 @@ export default defineConfig({
     lib: { entry: {host: resolve('frontend/host/src/main.ts'), system: resolve('frontend/host/src/builtin/system.ts')}, formats: ['es'], fileName: (_format, name) => name + '.js', cssFileName: 'host' },
     outDir: resolve('src/WLS.Platform/wwwroot/host'), emptyOutDir: true,
     rolldownOptions: {
-      external: ['vue','vue-router','pinia','element-plus','@element-plus/icons-vue','@wls/sdk','@wls/ui'],
+      external: ['vue','vue-router','pinia','element-plus','@element-plus/icons-vue','@wls-dev/sdk','@wls-dev/ui'],
       output: { chunkFileNames: 'chunks/[name]-[hash].js' }
     }
   }

@@ -30,7 +30,7 @@ npm install
 npm run dev
 ```
 
-This builds the host and every plugin backend in Debug mode, stages the plugins beside the host assembly, and runs the host at `http://localhost:5080`. To run the included plugin's Vite server with HMR in a second terminal, use `npm run dev --workspace @wls/wls-example` (replace `sample` with the plugin ID selected at template creation).
+This builds the host and every plugin backend in Debug mode, stages the plugins beside the host assembly, and runs the host at `http://localhost:5080`. To run the included plugin's Vite server with HMR in a second terminal, use `npm run dev --workspace @wls-dev/wls-example` (replace `sample` with the plugin ID selected at template creation).
 
 ## Add plugins
 

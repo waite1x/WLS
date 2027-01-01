@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import { wlsPlugin } from '@wls/vite-plugin'
+import { wlsPlugin } from '@wls-dev/vite-plugin'
 
 export default defineConfig({
   plugins: [wlsPlugin({
