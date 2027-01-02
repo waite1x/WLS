@@ -4,19 +4,23 @@ using Microsoft.Extensions.Hosting;
 
 namespace WLS.Platform;
 
+// 收集單次宿主啟動記錄，並在宿主階段轉換時更新 JSON 快照。
 internal sealed class RunReport(IHostEnvironment environment)
 {
     internal static readonly AsyncLocal<RunReport?> Current = new();
     private readonly Guid _id = Guid.NewGuid();
     private readonly DateTimeOffset _start = DateTimeOffset.UtcNow;
     private readonly long _clock = Stopwatch.GetTimestamp();
+    // 步驟 ID 遞增，ParentId 指向目前巢狀呼叫，供時間線還原啟動流程。
     private readonly List<Step> _steps = [];
     private readonly Stack<Step> _active = new();
+    // 同一個組件可以承載多個外掛，路徑需反查所有對應的外掛 ID。
     private readonly Dictionary<string, string[]> _ids = new(OperatingSystem.IsWindows()
         ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
     private double? _startupMs;
     internal object[] Modules { get; set; } = [];
 
+    // 保留錯誤堆疊與內層例外，避免 JSON 記錄只剩下摘要訊息。
     internal sealed record Failure(string Type, string Message, string? StackTrace, int HResult, Failure[] Causes)
     {
         internal static Failure From(Exception e) => new(e.GetType().FullName!, e.Message, e.StackTrace, e.HResult,
@@ -54,6 +58,7 @@ internal sealed class RunReport(IHostEnvironment environment)
         }
     }
 
+    // 建立外掛與後端組件路徑的反向索引，供模組載入及生命週期步驟標記。
     internal void Bind(IEnumerable<KeyValuePair<string, string>> backends)
     {
         foreach (var group in backends.GroupBy(p => p.Value, _ids.Comparer))
@@ -93,6 +98,7 @@ internal sealed class RunReport(IHostEnvironment environment)
         Save("failed", error);
     }
 
+    // 彙整資料由步驟記錄即時計算，避免明細與總計出現不同步的更新。
     private IEnumerable<object> SummarizePlugins()
     {
         var groups = _steps.SelectMany(step => step.PluginIds.Select(id => (id, step)))
@@ -118,12 +124,14 @@ internal sealed class RunReport(IHostEnvironment environment)
         }
     }
 
+    // 先寫入同目錄暫存檔再替換正式檔，讓讀取端不會看到寫到一半的 JSON。
     internal void Save(string status, Exception? error = null)
     {
         var file = Path.Combine(AppContext.BaseDirectory, "wls-run.json");
         var temp = file + "." + _id + ".tmp";
         try
         {
+            // Stopwatch 用於耗時，避免系統時間校正影響毫秒計算。
             var elapsedMs = Stopwatch.GetElapsedTime(_clock).TotalMilliseconds;
             if (status == "running") _startupMs = elapsedMs;
             var snapshot = new

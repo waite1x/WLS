@@ -6,14 +6,20 @@ using Microsoft.Extensions.Hosting;
 
 namespace WLS.Platform;
 
-/// <summary>外掛前端入口與樣式檔設定。</summary>
+/// <summary>
+/// 外掛前端入口與樣式檔設定。
+/// </summary>
 /// <param name="Entry">相對於外掛 Web 目錄的進入點。</param>
 /// <param name="Styles">相對於外掛 Web 目錄的樣式檔路徑。</param>
 public sealed record WebDefinition(string Entry, string[]? Styles);
-/// <summary>外掛後端組件設定。</summary>
+/// <summary>
+/// 外掛後端組件設定。
+/// </summary>
 /// <param name="Assembly">相對於伺服器外掛目錄的組件檔名。</param>
 public sealed record ServerDefinition(string Assembly);
-/// <summary>描述可安裝外掛的清單資料。</summary>
+/// <summary>
+/// 描述可安裝外掛的清單資料。
+/// </summary>
 /// <param name="Id">外掛的唯一識別碼。</param>
 /// <param name="Name">外掛顯示名稱。</param>
 /// <param name="Version">外掛版本。</param>
@@ -22,7 +28,9 @@ public sealed record ServerDefinition(string Assembly);
 /// <param name="Web">前端入口設定，未提供時不公開前端入口。</param>
 public sealed record PluginManifest(string Id, string Name, string Version,
     string RuntimeVersion, ServerDefinition? Server, WebDefinition? Web);
-/// <summary>提供給 WLS 前端執行階段的外掛入口資料。</summary>
+/// <summary>
+/// 提供給 WLS 前端執行階段的外掛入口資料。
+/// </summary>
 /// <param name="Id">外掛唯一識別碼。</param>
 /// <param name="Name">外掛顯示名稱。</param>
 /// <param name="Version">外掛版本。</param>

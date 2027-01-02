@@ -2,7 +2,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <PackageId>WLS.Platform</PackageId>
-    <Description>WLS startup-time modular platform with a Vue shared runtime.</Description>
+    <Description>
+      WLS 平台，提供啟動時模組化架構與 Vue 共用執行環境。
+    </Description>
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>

@@ -12,7 +12,9 @@ using Volo.Abp.Modularity.PlugIns;
 
 namespace WLS.Platform;
 
-/// <summary>提供 WLS ASP.NET Core 主機啟動入口。</summary>
+/// <summary>
+/// 提供 WLS ASP.NET Core 主機啟動入口。
+/// </summary>
 public static class WlsHosting
 {
     private sealed class RecordedSource(string path, RunReport report) : IPlugInSource
@@ -36,13 +38,16 @@ public static class WlsHosting
     }
 
     // 使用單一 ASP.NET 服務提供者，並明確管理 ABP 模組生命週期與 MVC 控制器探索。
-    /// <summary>探索外掛、建立 ABP 應用程式並執行 WLS 主機。</summary>
+    /// <summary>
+    /// 探索外掛、建立 ABP 應用程式並執行 WLS 主機。
+    /// </summary>
     /// <typeparam name="TModule">宿主 ABP 模組型別。</typeparam>
     /// <param name="builder">用來建置 ASP.NET Core 應用程式的建置器。</param>
     /// <returns>代表主機執行期間的工作。</returns>
     public static async Task RunWlsAsync<TModule>(this WebApplicationBuilder builder)
         where TModule : AbpModule
     {
+        // 此記錄器跟隨本次宿主執行；結束時還原外層 AsyncLocal 狀態。
         var report = new RunReport(builder.Environment);
         var previous = RunReport.Current.Value;
         RunReport.Current.Value = report;
@@ -66,6 +71,7 @@ public static class WlsHosting
     private static async Task RunHostAsync<TModule>(WebApplicationBuilder builder, RunReport report)
         where TModule : AbpModule
     {
+        // 將外掛探索、ABP 建置、初始化、HTTP 啟動與關閉分別記成可追蹤步驟。
         report.Begin("PluginCatalog.Discover");
         var catalog = PluginCatalog.Discover(builder, report);
         report.Bind(catalog.Backends);
@@ -188,6 +194,7 @@ public static class WlsHosting
         {
             LogFailures();
         }
+        // MVC 動作已經建立，故障模組的組件會由請求中介軟體回覆 503。
         foreach (var plugin in plugins.Where(p => p.IsFaulted))
         {
             var assembly = plugin.GetType().Assembly;
