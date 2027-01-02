@@ -12,10 +12,31 @@ export interface Descriptor {
   styles: string[]
   viteClient?: string
 }
+export interface RegisteredWidget extends Widget {
+  pluginId: string
+}
 export const menus: Menu[] = []
-export const widgets: Widget[] = []
+export const widgets: RegisteredWidget[] = []
 export const routes: RouteRecordRaw[] = []
 export const results: { id: string; name: string; status: string; detail?: string }[] = []
+
+function parseDescriptor(value: unknown): Descriptor {
+  if (!value || typeof value !== 'object') throw new Error('Invalid plugin descriptor')
+  const item = value as Record<string, unknown>
+  if (
+    typeof item.id !== 'string' ||
+    typeof item.name !== 'string' ||
+    typeof item.version !== 'string' ||
+    typeof item.runtimeVersion !== 'string' ||
+    typeof item.entry !== 'string' ||
+    !Array.isArray(item.styles) ||
+    item.styles.some((style) => typeof style !== 'string')
+  )
+    throw new Error('Invalid plugin descriptor')
+  if (item.viteClient !== undefined && typeof item.viteClient !== 'string')
+    throw new Error('Invalid Vite client URL')
+  return item as unknown as Descriptor
+}
 
 function loadStyle(href: string) {
   return new Promise<HTMLLinkElement>((resolve, reject) => {
@@ -31,10 +52,20 @@ function loadStyle(href: string) {
   })
 }
 export async function registerPlugins(descriptors: Descriptor[]) {
-  for (const d of descriptors) {
+  const candidates: unknown[] = Array.isArray(descriptors) ? descriptors : []
+  for (const candidate of candidates) {
+    let d: Descriptor
+    try {
+      d = parseDescriptor(candidate)
+    } catch (e) {
+      results.push({ id: 'unknown', name: '未知插件', status: '失败', detail: String(e) })
+      console.error('Invalid plugin descriptor', candidate, e)
+      continue
+    }
+
     const stagedRoutes: RouteRecordRaw[] = [],
       stagedMenus: Menu[] = [],
-      stagedWidgets: Widget[] = []
+      stagedWidgets: RegisteredWidget[] = []
     const styles: HTMLLinkElement[] = []
     try {
       if (d.runtimeVersion !== '0.1.0') throw new Error('Runtime mismatch')
@@ -52,20 +83,41 @@ export async function registerPlugins(descriptors: Descriptor[]) {
         pluginId: d.id,
         routes: {
           register: (route) => {
-            if (route.path.startsWith('/') || route.path.includes('..'))
+            if (
+              !route ||
+              typeof route.path !== 'string' ||
+              route.path.startsWith('/') ||
+              route.path.includes('..')
+            )
               throw new Error('Plugin routes must be relative')
             if (!route.name || typeof route.name !== 'string')
               throw new Error('Plugin route requires a name')
             stagedRoutes.push({
               ...route,
               path: '/plugins/' + d.id + '/' + route.path,
-              name: d.id + ':' + route.name
+              name: d.id + ':' + route.name,
+              meta: { ...route.meta, wlsPluginId: d.id }
             })
           }
         },
-        menus: { register: (menu) => stagedMenus.push({ ...menu, id: d.id + ':' + menu.id }) },
+        menus: {
+          register: (menu) => {
+            if (
+              !menu ||
+              typeof menu.id !== 'string' ||
+              typeof menu.title !== 'string' ||
+              typeof menu.to !== 'string'
+            )
+              throw new Error('Plugin menu requires id, title and to')
+            stagedMenus.push({ ...menu, id: d.id + ':' + menu.id })
+          }
+        },
         widgets: {
-          register: (widget) => stagedWidgets.push({ ...widget, id: d.id + ':' + widget.id })
+          register: (widget) => {
+            if (!widget || typeof widget.id !== 'string' || !widget.component)
+              throw new Error('Plugin widget requires id and component')
+            stagedWidgets.push({ ...widget, id: d.id + ':' + widget.id, pluginId: d.id })
+          }
         }
       })
       const names = [...routes, ...stagedRoutes].map((r) => r.name)

@@ -1,11 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using Volo.Abp.Modularity;
 using WLS.Platform;
 
 namespace WlsAppTemplate.Sample;
 
-[DependsOn(typeof(WlsPlatformModule))]
-public sealed class PluginModule : AbpModule { }
+public sealed class PluginModule : WlsModule { }
 
 [ApiController]
 [Route("api/plugins/wls-example")]

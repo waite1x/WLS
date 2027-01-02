@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { WlsPage } from '@wls-dev/ui'
 import { results, widgets } from './registry'
+import PluginErrorBoundary from './PluginErrorBoundary.vue'
 </script>
 <template>
   <WlsPage title="工作台" description="共享 Vue 运行时 · ASP.NET Core 模块化宿主">
@@ -35,6 +36,10 @@ import { results, widgets } from './registry'
         <el-table-column prop="detail" label="说明" />
       </el-table>
     </el-card>
-    <div class="widgets"><component v-for="w in widgets" :is="w.component" :key="w.id" /></div>
+    <div class="widgets">
+      <PluginErrorBoundary v-for="w in widgets" :key="w.id" :plugin-id="w.pluginId">
+        <component :is="w.component" />
+      </PluginErrorBoundary>
+    </div>
   </WlsPage>
 </template>

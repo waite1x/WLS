@@ -4,10 +4,9 @@ using WLS.Platform;
 
 namespace WLS.Orders;
 
-[DependsOn(typeof(WlsPlatformModule))]
-public sealed class OrdersModule : AbpModule
+public sealed class OrdersModule : WlsModule
 {
-    public override void ConfigureServices(ServiceConfigurationContext context)
+    protected override void OnConfigureServices(ServiceConfigurationContext context)
     {
         context.Services.AddSingleton<OrderService>();
     }

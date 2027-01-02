@@ -4,6 +4,7 @@
     <PackageId>WLS.Platform</PackageId>
     <Description>WLS startup-time modular platform with a Vue shared runtime.</Description>
     <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App"/>

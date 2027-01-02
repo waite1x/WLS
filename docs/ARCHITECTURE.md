@@ -85,15 +85,16 @@ plugins/orders/
 平台不需要 Volo.Abp.AspNetCore.Mvc、Autofac、DDD Application 或 ABP 自带 UI。
 
 ```csharp
-[DependsOn(typeof(WlsPlatformModule))]
-public sealed class OrdersModule : AbpModule
+public sealed class OrdersModule : WlsModule
 {
-    public override void ConfigureServices(ServiceConfigurationContext context)
+    protected override void OnConfigureServices(ServiceConfigurationContext context)
     {
         context.Services.AddSingleton<OrderService>();
     }
 }
 ```
+
+`WlsModule` 封装 ABP 模块的全部同步和异步生命周期入口。入口保留 ABP 原有方法名、可见性及参数签名，并由基类捕获异常、标记插件故障和记录日志。插件业务代码通过对应的受保护 `On...` 钩子实现；基类入口为 `sealed override`，确保异常处理不会被插件重写绕过。服务配置钩子失败时恢复该钩子调用前的服务描述符列表，无法撤销已注册对象的内部变更或外部副作用。配置或初始化失败后跳过该模块后续钩子，关闭时仍尝试清理。宿主按模块和阶段记录异常，在启动前从插件列表隐藏关联入口，并对故障模块所在程序集的 MVC 控制器返回 HTTP 503。同一程序集中的控制器共享故障状态。该机制不覆盖清单解析、程序集加载、模块构造或请求业务逻辑中的异常。
 
 订单插件 Controller 是正常的 ASP.NET ControllerBase。NuGet 只作为编译及运行时依赖；发布 DLL 由 ABP
 PlugInSources.AddFiles 按清单指定的程序集文件在启动时加载。不要求运行时卸载。
@@ -239,3 +240,13 @@ ESM 插件、插件清单和打包脚本。生产产物沿用 plugins/<id>/serve
 new 模板配置，验证空宿主、插件生产安装和开发 DLL/Vite 接入。
 
 目录式调试使用 WlsPluginsDirectory 构建属性。插件构建生成完整清单、DLL/PDB 和前端 ESM，宿主启动扫描目录。各版本保留的 DevelopmentPlugins 仅适用于显式配置的开发覆盖。
+
+### 后端运行记录
+
+进入 `RunWlsAsync` 时在 `AppContext.BaseDirectory` 创建或替换 `wls-run.json`。发现插件、创建 ABP 应用、启动完成、正常关闭或未处理异常退出时，通过同目录临时文件替换快照。宿主状态依次为 `starting`、`running`、`stopped`，未处理异常为 `failed`。强制终止只保留最近一次成功写入的快照。目录不可写时向标准错误输出诊断。多个进程共享同一应用目录时最后一次写入生效。
+
+- `schemaVersion` 标识格式，`runId` 标识本次运行。UTC 时间用于展示，毫秒耗时使用单调时钟。`startupMs` 从进入宿主方法计至启动完成，`elapsedMs` 计至本次快照。
+- `plugins` 按插件 ID 汇总发现、程序集加载和生命周期耗时，包含禁用状态、失败及跳过次数。共享程序集的加载耗时归入每个关联插件。`modules` 列出 ABP 模块、程序集、依赖以及是否启用 WlsModule 钩子计时。
+- `steps` 通过 `id` 和 `parentId` 形成时间线。父步骤包含子步骤耗时，不能直接累加。等待关闭的时间包含应用正常运行时间。单个插件失败可与宿主正常运行并存。错误包含类型、消息、调用栈和内部异常，文件可能含敏感信息，仅供本地诊断。
+
+运行 `dotnet run --project tests/PluginFailures` 验证异常隔离及运行记录。

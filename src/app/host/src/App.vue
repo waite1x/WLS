@@ -2,6 +2,7 @@
 import { useRoute } from 'vue-router'
 import { Grid, Box } from '@element-plus/icons-vue'
 import { menus, results } from './registry'
+import PluginErrorBoundary from './PluginErrorBoundary.vue'
 const route = useRoute()
 </script>
 <template>
@@ -34,7 +35,17 @@ const route = useRoute()
         <span>工作空间 <b>/</b> {{ route.name === 'home' ? '工作台' : '业务模块' }}</span
         ><span class="version">WLS 0.1.0</span>
       </header>
-      <main><router-view /></main>
+      <main>
+        <router-view v-slot="{ Component, route: viewRoute }">
+          <PluginErrorBoundary
+            v-if="viewRoute.meta.wlsPluginId"
+            :plugin-id="String(viewRoute.meta.wlsPluginId)"
+          >
+            <component :is="Component" />
+          </PluginErrorBoundary>
+          <component v-else :is="Component" />
+        </router-view>
+      </main>
     </div>
   </div>
 </template>
